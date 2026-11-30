@@ -1,0 +1,62 @@
+## A.5 Code map {.unnumbered #sec-app-codemap}
+
+`r run_info()`
+
+@tbl-code-map lists every file of the analysis folder, what the file does, what the file reads and what the file writes. The render needs no database and no password. The extraction of the rows (R/00_extract.R) was run once, because the extraction needs read access to the database of the sample; the cleaning and every table run from the extracted rows in data/.
+
+```{r}
+#| label: tbl-code-map
+#| tbl-cap: "Code map of the analysis folder"
+# Every file of the paper, what it does, what it reads and what it writes. Reads nothing; writes nothing.
+tab(data.frame(
+  File = c("report_cataract_eye.qmd, sections/p01 to p11", "R/00_extract.R", "R/01_clean.R", "R/02_tables.R", "R/cost_verified.R", "R/04_setup.R", "R/05_load.R", "R/06_house.R",
+           "R/07_text_helpers.R", "R/08_equity.R", "R/arc_equity.R", "R/arc_map.R and geo/", "R/09_framework.R", "R/10_checks.R", "R/11_numbers.R", "R/12_workbook.R",
+           "R/13_check_edition4.R", "R/arc_style.R", "R/arc_report_quarto.css, R/_arc/arc-report.scss, R/mobile_toc.html, R/apa.csl", "_quarto.yml, R/inline_css.R",
+           "references.bib", "data/exhibit_map.csv", "data/frozen/edition4/cataract_eye_tables_EN.xlsx", "data/frozen/engine_cost_tables_2026-10-10.rds"),
+  `What it does` = c(
+    "The paper: runs the steps below in order, draws the exhibits and writes the text",
+    "Copies the raw rows of the BPJS Kesehatan sample out of the database (read only) into data/",
+    "Cleaning: the case definition, the hospital and primary-care contacts, the patients and the comparison membership; the decisions are at the top of the file",
+    "Computes every table of the analysis into the list A and runs the cost block on the claimed and on the verified amount",
+    "The cost tables on the claimed or the verified amount, and the table of claimed and verified spending by year",
+    "Checks the packages, sets the options and the ARC style",
+    "Runs R/01 and R/02 and checks the cost tables and the statements about cost",
+    "Chart colours, English labels, chart without a title, number formats and the helper that keeps the numbers behind every exhibit",
+    "Number register, table helper and run information",
+    "Concentration index, inverse care law ratios and the arithmetic checks",
+    "The equity method locked by ARC",
+    "The province map and its boundaries",
+    "The conceptual diagram",
+    "Checks and sensitivity of the choices of the analysis (Appendix A.1)",
+    "Registers every number quoted in the text, with the figures from the literature and their sources",
+    "Companion workbook and csv files of the numbers behind the exhibits",
+    "Optional check, not run by the render: compares the workbook with the workbook of the edition of 8 November 2026",
+    "The chart and table style",
+    "Page style, contents panel, phone layout and reference style",
+    "Quarto project: options of the page and the step that inlines the theme stylesheets after rendering",
+    "The sources cited in the text, each checked against PubMed or Crossref",
+    "Where each exhibit of the earlier edition is now",
+    "The workbook of the edition of 8 November 2026, kept for the comparison of the numbers",
+    "The cost tables of the first engine on the claimed amount, kept as the reference of the parity check"),
+  Reads = c("The files below", "The BPJS Kesehatan sample in the database; the password comes from the environment variable PGPASSWORD or the password file of the database client", "data/*.rds",
+            "Objects of R/01 and R/cost_verified.R", "Objects of R/01 and R/02", "Nothing", "R/01, R/02 and the frozen cost tables", "R/arc_style.R", "Nothing", "Lists A and pt and R/arc_equity.R",
+            "Nothing", "geo/ and the table of rates by province", "Nothing", "Objects of R/05 and R/06", "Lists A and CK and the objects of R/08", "The list XL of the exhibits",
+            "outputs/cataract_eye_tables_EN.xlsx and data/frozen/edition4/", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing"),
+  Writes = c("report_cataract_eye.html", "data/*.rds and data/EXTRACT_LOG.md", "Nothing", "Nothing", "Nothing", "Empty folders under outputs/", "Nothing", "Nothing",
+             "outputs/\\_numbers.csv at the end of the render", "Nothing", "Nothing", "outputs/I\\_served\\_rate\\_map\\_EN.svg and .png", "Nothing", "outputs/tables/check\\_*.csv",
+             "outputs/\\_numbers.csv", "outputs/cataract\\_eye\\_tables\\_EN.xlsx and outputs/tables/*.csv", "Nothing", "Nothing", "Nothing", "The inlined html", "Nothing", "Nothing", "Nothing", "Nothing"),
+  check.names = FALSE))
+```
+
+*Note.* All paths are relative to the analysis folder. No step of the render writes to the data archive or to a database. The workbook outputs/cataract_eye_tables_EN.xlsx is read by the slide deck of the analysis folder, by sheet name. *Source:* this study.
+
+```{r}
+#| label: code-listing
+#| results: asis
+# Print every script of the pipeline as a folded code block, so that readers see the code that made the numbers. Reads the scripts of R/; writes nothing.
+cat("\n**The scripts that make the numbers follow, folded, in the order in which the scripts run.**\n\n")
+for (f in c("R/00_extract.R", "R/01_clean.R", "R/02_tables.R", "R/cost_verified.R", "R/04_setup.R", "R/05_load.R", "R/06_house.R", "R/07_text_helpers.R", "R/08_equity.R",
+            "R/arc_equity.R", "R/arc_map.R", "R/09_framework.R", "R/10_checks.R", "R/11_numbers.R", "R/12_workbook.R", "R/13_check_edition4.R")) {
+  cat("<details><summary>", f, "</summary>\n\n```r\n", paste(readLines(f), collapse = "\n"), "\n```\n\n</details>\n\n", sep = "")
+}
+```

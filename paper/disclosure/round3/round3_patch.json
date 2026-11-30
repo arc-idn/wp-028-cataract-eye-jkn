@@ -1,0 +1,115 @@
+{
+"paper": 28,
+"figures": 20,
+"figure_edits": {},
+"text_edits": [
+[
+"lies in the district of residence. Unit: members",
+"\n</figcaption>\n<div aria-describedby=\"tbl-outdis",
+". Counts under 10 are shown as &lt;10 and values derived from them as n&lt;10.",
+128
+],
+[
+"t_right gt_striped\" headers=\"Same district (%)\">",
+"</td>\n</tr>\n<tr class=\"odd\">\n<td class=\"gt_row g",
+"n&lt;10",
+128
+],
+[
+"d>\n</tr>\n<tr class=\"odd\">\n<td class=\"gt_row gt_left\" headers=\"Class of hospital\">Hospital class D</td>\n<td class=\"gt_row gt_right\" headers=\"Inpatient episodes\">",
+"</td>\n<td class=\"gt_row gt_right\" headers=\"Mean stay (days)\">1.8</td>\n<td class=\"gt_row gt_right\" headers=\"Median stay (days)\">1</td>\n</tr>\n</tbody>\n</table>\n\n<",
+"withheld",
+128
+],
+[
+"lasses with fewer than 20 episodes are not shown",
+". <em>Source:</em> BPJS Kesehatan Sample Data, r",
+", and the episode count of class D is withheld so that the hidden classes cannot be recovered from the total",
+128
+],
+[
+"weighted national projection; claims, raw sample",
+"\n</figcaption>\n<div aria-describedby=\"tbl-claime",
+". Fewer than 10 claims in the whole period had a claimed but no verified amount; the count of claims with a verified amount is therefore not shown.",
+128
+],
+[
+"\" scope=\"col\">Claims with a claimed amount</th>\n",
+"<th id=\"Claimed-amount-(IDR-bn)\" class=\"gt_col_h",
+"",
+512
+],
+[
+"ders=\"Claims with a claimed amount\">22,363</td>\n",
+"<td class=\"gt_row gt_right\" headers=\"Claimed amo",
+"",
+256
+],
+[
+"ven\">\n<td class=\"gt_row gt_right gt_striped\" headers=\"Year\">2016</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Claims with a claimed amount\">27,012</td>\n",
+"<td class=\"gt_row gt_right gt_striped\" headers=\"Claimed amount (IDR bn)\">1,589.3</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Verified amount (IDR bn)\">",
+"",
+256
+],
+[
+"ders=\"Claims with a claimed amount\">51,110</td>\n",
+"<td class=\"gt_row gt_right\" headers=\"Claimed amo",
+"",
+256
+],
+[
+"ven\">\n<td class=\"gt_row gt_right gt_striped\" headers=\"Year\">2018</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Claims with a claimed amount\">61,914</td>\n",
+"<td class=\"gt_row gt_right gt_striped\" headers=\"Claimed amount (IDR bn)\">4,063.0</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Verified amount (IDR bn)\">",
+"",
+256
+],
+[
+"ders=\"Claims with a claimed amount\">70,797</td>\n",
+"<td class=\"gt_row gt_right\" headers=\"Claimed amo",
+"",
+256
+],
+[
+"ven\">\n<td class=\"gt_row gt_right gt_striped\" headers=\"Year\">2020</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Claims with a claimed amount\">48,080</td>\n",
+"<td class=\"gt_row gt_right gt_striped\" headers=\"Claimed amount (IDR bn)\">2,881.1</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Verified amount (IDR bn)\">",
+"",
+256
+],
+[
+"ders=\"Claims with a claimed amount\">58,012</td>\n",
+"<td class=\"gt_row gt_right\" headers=\"Claimed amo",
+"",
+256
+],
+[
+"ven\">\n<td class=\"gt_row gt_right gt_striped\" headers=\"Year\">2022</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Claims with a claimed amount\">77,474</td>\n",
+"<td class=\"gt_row gt_right gt_striped\" headers=\"Claimed amount (IDR bn)\">5,240.2</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Verified amount (IDR bn)\">",
+"",
+256
+],
+[
+"ers=\"Claims with a claimed amount\">101,365</td>\n",
+"<td class=\"gt_row gt_right\" headers=\"Claimed amo",
+"",
+256
+],
+[
+"en\">\n<td class=\"gt_row gt_right gt_striped\" headers=\"Year\">2024</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Claims with a claimed amount\">111,923</td>\n",
+"<td class=\"gt_row gt_right gt_striped\" headers=\"Claimed amount (IDR bn)\">7,547.5</td>\n<td class=\"gt_row gt_right gt_striped\" headers=\"Verified amount (IDR bn)\">",
+"",
+256
+],
+[
+"laims; amount in IDR billion, verified, weighted",
+"\n</figcaption>\n<div aria-describedby=\"tbl-costse",
+". The claim count of outpatient care without surgery is withheld, because with Table 15 it would reveal the fewer than 10 claims that have no verified amount.",
+128
+],
+[
+" gt_right gt_striped\" headers=\"Claims (sample)\">",
+"</td>\n<td class=\"gt_row gt_right gt_striped\" hea",
+"withheld",
+128
+]
+]
+}

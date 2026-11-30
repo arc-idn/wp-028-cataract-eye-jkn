@@ -1,0 +1,47 @@
+# Introduction {#sec-intro}
+
+## Cataract and eye disease {#sec-intro-disease}
+
+Cataract is the leading cause of blindness among adults aged 50 years and older. In 2020, `r N$st_cat$text` people were blind from cataract, compared with `r N$st_glc$text` from glaucoma [@steinmetz2021]. Cataract and uncorrected refractive error make up avoidable vision impairment. The number of people with avoidable blindness and with moderate or severe vision impairment rose from 2010 to 2019 while the population aged [@steinmetz2021].
+
+Surveys of avoidable blindness among people aged 50 years and older in 15 Indonesian provinces from 2013 to 2017 found a national blindness prevalence of `r N$rif_prev$text`. Untreated cataract was the commonest cause of blindness in every province, affecting `r N$rif_lo$text` to `r N$rif_hi$text` of blind people [@rifati2021]. The authors concluded that cataract surgical coverage must rise through better access to cataract surgery services [@rifati2021].
+
+Cataract surgery treats cataract. The cataract surgical rate measures how much surgery a country delivers in a year, in operations per million people. The VISION 2020 literature treats `r N$csr_ref$text` operations per million as the minimum rate [@hashemi2015]. Across countries, the reported rate ranges from 36 to 12,800 operations per million, cataract surgical coverage is about 50% or lower in most countries, and economic status and access to health services are the main determinants of the number of operations [@hashemi2025]. In Southeast Asia, ophthalmologist density was adequate in only 4 of 10 countries in 2015, and the urban-rural divide blunted the benefit of ophthalmologist density [@das2018]. Population surveys in low- and middle-income countries found women less likely than men to have had cataract surgery, with men 1.71 times as likely [@lewallen2009].
+
+Diabetic retinopathy links eye care with diabetes care. A pooled analysis of population-based studies found any diabetic retinopathy in `r N$yau_dr$text` of people with diabetes [@yau2012]. A later meta-analysis of 59 studies found a prevalence of `r N$teo_dr$text` [@teo2021]. In a cohort of Indonesian adults with type 2 diabetes, diabetic retinopathy incidence was 34.6 per 1,000 person-years [@sasongko2025].
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is Indonesia's route to universal health coverage and pays for primary care and hospital services [@agustina2019]. BPJS Kesehatan administers JKN and releases claims from a sample of members for research [@fatimah2025]. Hospital claims record each admission and outpatient visit, including the diagnosis, length of stay, claim package and amount. Primary-care claims record each contact. The membership file records each member's segment, residence and year of death.
+
+Claims record contacts with services that submit a claim. Claims do not record visual acuity, the operated eye, the surgical technique or the implanted lens. People who never seek care, are not enrolled or pay for surgery outside JKN do not appear. A claims study therefore describes patients served by JKN and leaves population need for eye care unmeasured. The number of patients served is a lower bound for the number of people with eye disease who use care.
+
+Little is known from JKN claims about how many people the scheme serves for eye disease, how much cataract surgery the scheme delivers, where care is given, what care costs and whether the people served are spread equally across membership segments and provinces. Community surveys of blindness count blindness among people aged 50 years and older, so the surveys give no count of the care JKN delivers.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first describes the number of patients served and changes over time. The second describes patient characteristics, and the third describes where patients live and are registered. The fourth describes cataract surgery recorded in the claims, and the fifth describes where eye care takes place and how patients reach hospital. The sixth describes retinopathy, complications, deaths, follow-up and other diseases among patients. The seventh describes spending, and the eighth examines whether cataract surgery and eye care are spread equally across membership segments and provinces. @sec-framework states what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients does JKN serve for eye disease each year, how has the number changed from 2015 to 2024, and which diagnostic groups make up the patients?",
+    "Who are the patients by age, sex, membership segment and ward class, and how do the patients differ from the members of JKN?",
+    "Where do the patients live, and where are the patients registered for care?",
+    "How much cataract surgery does JKN pay for, how does the cataract surgical rate compare with the reference rate, and how do day-case operations, second operations and the time from diagnosis to surgery develop?",
+    "Where is eye care delivered: in primary care, in hospital outpatient clinics or in admissions, in which hospitals, and after which referral?",
+    "What do the claims show about diabetic retinopathy, complications, deaths, the continuity of care and the other diseases of the patients?",
+    "What does eye care cost JKN, on which services, and how concentrated is the spending?",
+    "Are eye care and cataract surgery spread equally across membership segments and provinces?"),
+  `Evidence in Chapter 5` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Eye disease means the codes H00 to H59 of the tenth revision of the International Classification of Diseases (ICD-10) [@whoicd10]. *Source:* this study.
+
+Unless the text gives a sample count, the estimates describe patients and contacts in the regular sample, weighted to the national projection of JKN members. The paper does not estimate the incidence or prevalence of eye disease or cataract in Indonesia.

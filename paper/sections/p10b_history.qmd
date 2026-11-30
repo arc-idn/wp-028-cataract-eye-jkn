@@ -1,0 +1,21 @@
+## A.6 Revision history {.unnumbered #sec-app-history}
+
+```{r}
+#| label: tbl-history
+#| tbl-cap: "Editions of the report and what changed in each edition"
+# Formal revision history of the report. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Edition = 1:7,
+  Date = c("31 July 2026", "8 September 2026", "15 October 2026", "8 November 2026", "20 November 2026", "24 November 2026", "26 November 2026"),
+  `What changed` = c(
+    "First edition.",
+    "Executable technical edition: the source code, from the database extraction to every table and figure, is shown with the report; 29 tables and 18 figures unchanged from the first edition.",
+    "Cleaning and analysis re-run from the data in the project folder; house layout with a question for each section and tabbed sub-analyses; 41 companion tables and the figures unchanged. Corrections: the definition of the primary-care patients is stated, and the sources of the typed membership totals and of the reference line of 3,000 operations per million are stated.",
+    paste0("Every cost figure is on the amount verified by BPJS Kesehatan (FKL48), where the earlier editions summed the amount claimed by the hospital (FKL47); the cost code was first run on the claimed amount and returned the frozen tables of the first engine. A table of the claimed and the verified amount was added. The largest change of a cost figure is ", N$cost_maxchg$text, "."),
+    paste0("Rewritten as a paper with an abstract, eight research questions, a framework with six hypotheses, a data and a methods chapter, results by question, a discussion, data still required, answers to the questions, ", N$n_refs$text, " checked references and an appendix; all exhibits kept and no number of the text or of the tables changed except the column of weighted patients operated in the workbook (Appendix A.1); statements and labels corrected (Appendix A.1); one correction of computation held for the principal investigator (Appendix A.1); English labels. English wording revised for the reader in a language pass with Codex Luna, and every change was read against the earlier text."),
+    "Reader language: builder terms and references to builder appendices removed from the reader's text; no number changed.",
+    "English wording revised throughout under the ARC Editorial Standard (substantive prose edit). Numbers, exhibits and pages unchanged."),
+  check.names = FALSE))
+```
+
+*Note.* The numbers of tables and figures in the rows of the earlier editions are the numbers of those editions. *Source:* this study.

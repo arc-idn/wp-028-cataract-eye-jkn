@@ -1,0 +1,24 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+A person with eye disease appears in claims only when the person is enrolled in JKN, seeks care and receives a diagnosis (@fig-framework). The diagnosis must be coded and a covered service must file a claim. Claims therefore reflect coded primary-care contacts, hospital outpatient visits and admissions carrying an eye code or a cataract surgery package. Claims also record the amount verified for each hospital claim and deaths recorded in hospital or in the membership file. Claims do not record visual acuity, the operated eye or the surgical technique. The hypotheses specify the patterns expected in claims if the account in @sec-intro is right about how JKN provides eye care. Each hypothesis identifies where the expected pattern would appear. The authors formulated the hypotheses after seeing earlier results from the same data. The paper tests each hypothesis by describing the sample.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**Conceptual framework: from eye disease to a record in JKN claims, what the claims record at each step and what lies outside the claims.** The diagram is conceptual and no arrow was estimated. The tags above each step show the hypotheses H1 to H6 that the step carries, and the hypotheses are stated in the text of @sec-framework. Source: framework developed for this paper from the literature cited in @sec-intro."
+#| fig-width: 9
+#| fig-height: 5.4
+# Conceptual diagram of the pathway; uses no data. Reads R/09_framework.R; writes nothing.
+f_framework()
+```
+
+**Patients with a cataract code are older than patients with other eye diseases, and the sex ratio differs between patients and members (H1).** Cataract is the leading cause of blindness among adults aged 50 years and older [@steinmetz2021], so patients with a cataract code are expected to be older than patients with the other eye diseases. The comparison of the share of women among patients and among members has no stated direction because population surveys in low- and middle-income countries found lower cataract surgical coverage among women [@lewallen2009].
+
+**Cataract surgery rises after 2017 and stays below the reference of 3,000 operations per million members, and the share of operations done as day cases rises (H2).** The surgery package can be identified in claims only from 2017 (@sec-data-checks). Membership and the number of older members grow, so the number of operations is expected to rise, and the rate per million members is expected to stay below the minimum of 3,000 operations per million that the VISION 2020 literature uses [@hashemi2015]. An operation of the standard tier needs no admission, so the day-case share is expected to be high and to rise.
+
+**Eye care is delivered mostly in hospital outpatient clinics, and most hospital claims carry a referral from primary care wherever the referral number is recorded (H3).** The hospital claim carries the referral number, so the share of hospital claims with a referral can be read from the claims once the field is recorded. Primary care is expected to record patients absent from hospital claims, because many eye contacts are for conditions managed in primary care.
+
+**Cataract surgery accounts for most eye-care spending, and a small share of patients accounts for a large share of spending (H4).** Payment for a cataract operation package far exceeds payment for an outpatient visit, so operations are expected to make up most of the amount and operated patients are expected to account for a large share of spending.
+
+**The recorded rate of cataract surgery differs across membership segments and provinces in a pattern that follows access and enrolment more than need (H5).** Cataract surgery rates rise with economic status and with access to health services across countries [@hashemi2025] and across the provinces of one country [@hashemi2015], and the inverse care law describes such a pattern [@hart1971]. A gradient in the recorded surgery rate across JKN segments would signal a difference in access, enrolment or diagnosis, while need has no reason to follow the segment.
+
+**Diabetic retinopathy is recorded for far fewer people with diabetes than the prevalence in population studies suggests (H6).** Claims record retinopathy only with examination, diagnosis and coding, whereas population studies grade the retina of everyone examined and found retinopathy in `r N$teo_dr$text` to `r N$yau_dr$text` of people with diabetes [@teo2021; @yau2012]. The share of people with diabetes who carry a retinopathy code is therefore expected to be well below the range of the population studies and measures recorded detection, not screening coverage.

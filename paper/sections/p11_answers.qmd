@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1: How many patients does JKN serve for eye disease, and how has the number changed?** JKN served `r N$y24$text` weighted patients in 2024 (`r N$rate24$text` per 100,000 members), compared with `r N$y15$text` (`r N$rate15$text`) in 2015, with a dip in 2020 and 2021. Other eye disease and refractive error account for `r N$grp_other_refr$text` of patients (@sec-rq1).
+
+**RQ2: Who are the patients, and how do the patients differ from the members?** Women account for `r N$t1_fem$text` of patients compared with `r N$t1_fem_gp$text` of members. Patients with a cataract code are older than patients with other eye disease. Formal-sector employees and informal self-paying members are over-represented, while the two subsidised segments are under-represented (@sec-rq2).
+
+**RQ3: Where do the patients live, and where are the patients registered?** Java holds `r N$isl_java$text` of the patients, Maluku and Papua hold `r N$isl_mp$text` against `r N$isl_mp_gp$text` of the members, and the registered facility is in the district of residence for `r N$mf_kab$text` of the members (@sec-rq3).
+
+**RQ4: How much cataract surgery does JKN pay for?** Weighted operations rose from `r N$sv17$text` in 2017 to `r N$sv24$text` in 2024. In 2024, the cataract surgical rate of `r N$csr24$text` operations per million members was below the reference of `r N$csr_ref$text`, and day cases accounted for `r N$dc24$text` of operation claims (@sec-rq4).
+
+**RQ5: Where is eye care delivered, and how do patients reach the hospital?** `r N$cov_fktp$text` of the patients were seen in primary care only, `r N$set_out$text` of the hospital contacts are outpatient visits, and, where the referral number is recorded, about two thirds of the hospital claims carry a referral from primary care (@sec-rq5).
+
+**RQ6: What do the claims show about retinopathy, complications, deaths, follow-up and other diseases?** A retinopathy code is recorded for `r N$dr_pct$text` of people with a diabetes code. Complication markers and death records are rare and probably incomplete. The median interval between hospital visits is `r N$gap_med$text` days, and hypertension is the most frequent other disease (@sec-rq6).
+
+**RQ7: What does eye care cost JKN, and how concentrated is the spending?** The verified amount of hospital eye care was IDR `r N$cost24$text` billion in 2024, with cataract surgery accounting for `r N$surg24_pct$text` of the amount and the costliest tenth of patients accounting for `r N$par10$text` of spending (@sec-rq7).
+
+**RQ8: Are eye care and cataract surgery spread equally across membership segments and provinces?** The recorded surgery rate of the not subsidised segments is `r N$icl_agg$text` times the rate of the subsidised segments. Formal-sector employees have the lowest rate of the five segments, and the rate varies `r N$sd_ratio$text`-fold across provinces (@sec-rq8).

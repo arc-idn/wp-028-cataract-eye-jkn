@@ -1,0 +1,60 @@
+# Methods {#sec-methods}
+
+## Design and units of analysis {#sec-methods-design}
+
+The study uses descriptive claims analysis. The study treats all group differences as associations and estimates no exposure effects. The analysis uses three units, named in each exhibit caption. A **patient** is a person counted once. Patient counts give the number of patients served and describe profile, geography, deaths, spending concentration and equity. A **claim or contact** is one service, and one patient may have many. Counts of claims or contacts support analyses of care volume, operations, referrals, packages and cost. An **inpatient episode** is one hospital admission. Inpatient episodes underpin length of stay and case fatality.
+
+## Weighting and rates {#sec-methods-weights}
+
+Every count is the sum of PSTV15 weights for patients or claims. The weights project the sample to JKN's national membership. The annual rate per 100,000 members divides the weighted number of patients served by national scheme membership for the same year. Annual membership totals come from the national social security council. The annual cataract surgical rate divides weighted operation episodes by membership in the same year, per million. Rates by province, island and membership segment divide the weighted number of patients over ten years by weighted sample members. For surgery, the numerator is weighted operated patients over 2017 to 2024. Cumulative rates show the proportion of members ever served over the years observed. The analysis makes no comparisons between cumulative and single-year rates.
+
+## Cataract surgery and quality markers {#sec-methods-surgery}
+
+The analysis uses hospital-claim package text alone to identify a cataract operation. The series therefore starts in 2017, when descriptive package text is recorded. The package leaves operation technique unspecified, so an operation episode count is a proxy for operations performed. Time from diagnosis to surgery counts the days between the first contact with a cataract code and the first operation. The measure covers patients operated after diagnosis. Length of stay counts days between admission and discharge for inpatient operations, from 0 to 60 days. Detection of diabetic retinopathy is the share of people with a diabetes code (E10 to E14) in any hospital claim who also have a retinopathy code. The share is a proxy for recorded detection, with screening coverage outside the measure's scope. Both complication markers, endophthalmitis (H44.0) and infection of an ocular prosthesis (T85.7), are rare and probably recorded incompletely. A death is a recorded year of death in the membership file or a death discharge status (FKL14 equal to 3) in an inpatient episode. The interval between visits counts the days between successive hospital visits for each patient.
+
+## Equity measures {#sec-methods-equity}
+
+The **representation index** divides a group's share among patients by the group's share among sample members. A value above 1 means the group has a larger share of patients than of members. The **inverse care law ratio** divides the weighted cataract surgery rate of all non-subsidised segments by the rate of the two subsidised segments (PBI APBN and PBI APBD) [@hart1971]. A second ratio divides the rate for the informal self-paying segment (PBPU) by the simple mean of the subsidised segments' rates. The **concentration index** of the surgery rate uses a fixed order for the five membership segments, from the central subsidised segment to non-workers. The raw index makes no correction for a bounded outcome [@wagstaff1991]. The segment order is assumed because claims contain no household wealth information. The index therefore measures concentration by segment alone. Surgery rates by segment and province are crude, with no age standardisation.
+
+## Cost and concentration of spending {#sec-methods-cost}
+
+Cost uses the BPJS Kesehatan verified amount (field FKL48), weighted by PSTV15 and expressed in IDR billion in current rupiah without inflation adjustment. The verified amount applies to the whole claim. Every cost figure excludes claims with a missing verified amount or an amount at or below zero. Primary-care contacts have no recorded amount, so cost covers hospital claims only. The concentration of spending ranks patients by the verified amount of each patient's hospital claims. The measure reports the share of spending held by the top 1, 5, 10 and 20 per cent of patients, each weighted. Cataract surgery cost uses the verified amount of operation claims and is available from 2017.
+
+## Inference {#sec-methods-inference}
+
+The paper reports weighted point estimates with the underlying counts in the sample and no confidence intervals. The one per cent sample is large for eye patients overall and small for provinces with few members. Sample counts in the tables show where estimates rest on few patients.
+
+## Assumptions {#sec-methods-assumptions}
+
+@tbl-assumptions lists the assumptions behind the Results and explains what each assumption changes.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and what each assumption changes"
+# Table of the assumptions of the analysis. Reads nothing; writes nothing.
+tab(data.frame(
+  No = paste0("A", 1:9),
+  Assumption = c(
+    "The weights PSTV15 project the sample to the national membership",
+    "A claim with a code H00 to H59 in any diagnosis field, a retinopathy sub-code or a cataract surgery package identifies an eye patient",
+    "The package text identifies a cataract operation, and one date of operation of one patient is one episode",
+    "The package text is available as a description from 2017",
+    "The verified amount of a claim is attributed to eye care when any diagnosis field of the claim carries an eye code or the claim is an operation",
+    "The other diseases are read from the hospital claims of the patients",
+    "The five membership segments have a fixed order",
+    "The members of each year are the totals of the national social security council, and the members of the cumulative rates are the weighted sample",
+    "The age of a patient is the age in the year of the first contact"),
+  `What the assumption changes` = c(
+    "The weighted members exceed the council total, so rates that divide by the weighted file are lower than rates that divide by the council total",
+    "People who do not seek care, are not coded, are not enrolled or pay outside JKN are absent, so the number served is a lower bound",
+    "The operation is a proxy of the operations done, the technique and the eye are not recorded, and the series starts in 2017",
+    "The operation cannot be identified in 2015 and 2016, so the share of cataract patients who are operated is a lower bound (Appendix A.1)",
+    "The amount of a claim for a larger episode is counted as eye-care spending",
+    "Patients seen only in primary care have no information on other diseases, and the shares are lower bounds (Appendix A.1)",
+    "The concentration index is a measure of the segments and not of wealth",
+    "The annual rate and the cumulative rate use different denominators and are not compared",
+    "A patient who was already known before the first contact of the sample is counted as new at the first contact"),
+  check.names = FALSE))
+```
+
+*Note.* Appendix A.1 examines assumptions A4 and A6 with computed figures. *Source:* this study.

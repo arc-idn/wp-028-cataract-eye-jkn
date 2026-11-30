@@ -1,0 +1,124 @@
+# Appendix {.unnumbered #sec-appendix}
+
+## A.1 Data checks and choices of the analysis {.unnumbered #sec-app-checks}
+
+**No patient changes diagnostic group when the order of the diagnosis fields changes.** A hospital contact's diagnostic group uses the first non-empty entry in FKL15A, FKL17A, FKL16, FKL18 and the list of secondary diagnoses. The national standard uses FKL15A, FKL16, FKL17A, FKL18 and the list. Under the standard order, `r N$dxorder_nchg$text` hospital contacts change group and no patient changes group, so the tables retain the original order.
+
+**The count of cardiometabolic conditions places `r N$cc_moved$text` hospital patients in the group of three or more only because a field is missing.** The results table places a patient in the group of three or more when a field is empty in all claims because the missing field leaves the total missing. When the analysis reads the missing field as not recorded, the share of hospital patients in the group of three or more falls from `r N$cc_3$text` to `r N$cc_3_fix$text`, and the share without a condition rises from `r N$cc_0$text` to `r N$cc_0_fix$text` (@tbl-comorb-fix). The table retains the original count.
+
+```{r}
+#| label: tbl-comorb-fix
+#| tbl-cap: "Number of cardiometabolic conditions per hospital patient, as counted in the results and with a missing value read as not recorded. Unit: hospital patients in the sample"
+# Table: effect of reading a missing value as not recorded in the count of conditions per patient. Reads the checks of R/10_checks.R; writes outputs/tables/check_comorb_count.csv.
+gtab(CK$comorb_count, dec = 1) |> gt::fmt_number(columns = c(2, 4), decimals = 0, use_seps = TRUE)
+```
+
+*Note.* The five conditions are diabetes, hypertension, ischaemic heart disease, heart failure and dyslipidaemia. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**The shares of other diseases use all patients as the denominator, including `r N$n_fktp_only$text` patients seen only in primary care.** Shares are higher among hospital patients alone, with hypertension at `r N$cm_ht_h$text` compared with `r N$cm_ht$text` among all patients (@tbl-comorb-den). The tables retain all patients as the denominator.
+
+```{r}
+#| label: tbl-comorb-den
+#| tbl-cap: "Other diseases as a share of all patients and of the hospital patients. Unit: patients in the sample"
+# Table: shares of other diseases among all patients and among the hospital patients. Reads the checks of R/10_checks.R; writes outputs/tables/check_comorb.csv.
+CKd <- CK$comorb; CKd[[1]] <- dl(CKd[[1]]); gtab(CKd, dec = 1) |> gt::fmt_number(columns = 2, decimals = 0, use_seps = TRUE)
+```
+
+*Note.* The hospital patients are the patients with at least one hospital claim. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Each patient contributes once to the weighted annual count of operated patients.** Summing weights over operation episodes would count a patient with two operations in a year twice, and the weighted patient count would then equal the weighted operation count (@tbl-wtpts). The choice leaves weighted operations, the cataract surgical rate and all numbers in the text unchanged.
+
+```{r}
+#| label: tbl-wtpts
+#| tbl-cap: "Weighted patients operated in a year, with the weight summed over operations and with each patient counted once. Unit: weighted patients, and operations and patients in the sample"
+# Table: weighted patients operated per year, with the weight summed over episodes and with each patient counted once. Reads the checks of R/10_checks.R; writes outputs/tables/check_wtpts.csv.
+CKw <- CK$wtpts; CKw$Year <- as.character(CKw$Year); gtab(CKw, dec = 0)
+```
+
+*Note.* The weighted patients summed over operations equal the weighted operations, because the weight is summed over the operation episodes. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15.
+
+**Restricting the analysis to patients first coded for cataract in 2017 or later raises the share operated.** The share is `r N$op_all_pct$text` among all patients with a cataract code and `r N$op17_pct$text` among patients first coded in 2017 or later, when the operation can be identified (@tbl-operated).
+
+```{r}
+#| label: tbl-operated
+#| tbl-cap: "Share of patients with a cataract code who are operated, all patients and patients first coded in 2017 or later. Unit: patients in the sample"
+# Table: share operated among the patients with a cataract code, by the year of the first cataract code. Reads the checks of R/10_checks.R; writes outputs/tables/check_operated.csv.
+gtab(CK$operated, dec = 1) |> gt::fmt_number(columns = c(2, 3), decimals = 0, use_seps = TRUE)
+```
+
+*Note.* The operation is read from the package text of the hospital claims, available from 2017. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**The weighted membership file of the sample is `r N$w_excess$text` above the manually entered total for 2024.** The weighted file totals `r N$w_members$text` million members compared with `r N$djsn24$text` million for 2024, so annual rates using the manually entered totals are higher than rates using the weighted file. The manually entered totals have no source file.
+
+## A.2 Corrections of statements of the earlier editions {.unnumbered #sec-app-corrections}
+
+**Statements of the earlier editions were corrected where the numbers of the tables do not support the statements.** @tbl-corrections lists each statement as written in the edition of 8 November 2026 and the statement of this edition. No table number changed, except the column of weighted patients operated that @tbl-wtpts describes.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements corrected in this edition, old and new"
+# Table of the corrected statements, old and new. Reads the number register; writes nothing.
+tab(data.frame(
+  `Statement of edition 4` = c(
+    "The cataract surgical rate below the benchmark indicates unmet cataract surgical need.",
+    "The patients diagnosed with cataract who are not recorded as operated are a service gap.",
+    "The rise of the day-case share marks modernisation, outpatient phacoemulsification.",
+    "A COVID dip in 2020 and 2021.",
+    "Eye inpatient case fatality near zero confirms that eye surgery, especially cataract surgery, is a very low-risk elective procedure.",
+    "All-cause mortality reflects the elderly cohort, not procedural risk.",
+    "Poor members are less reached by cataract surgery; the non-PBI or self-paying segment receives surgery more often than the PBI segment.",
+    "Surgery patients with a second-eye operation.",
+    "Eye patients skew strongly towards older age (mostly 60 years and older for cataract).",
+    "Diabetes matters: driver of early cataract and retinopathy.",
+    "The literature puts diabetic retinopathy at about one third of people with diabetes.",
+    "Cataract is the most preventable form of blindness; a roughly 2,000 to 3,000 operations per million benchmark for the region.",
+    "Rates by province, island and segment per 100,000 or 1,000 members, with the unit written as unique patients.",
+    "Unit of the primary-care diagnosis table: unique FKTP patients."),
+  `Statement of edition 5` = c(
+    paste0("The rate is below the reference of ", N$csr_ref$text, " operations per million members that the VISION 2020 literature uses as a minimum, and the claims do not measure need, so the rate does not by itself show unmet need."),
+    paste0("The claims do not show how many of the patients needed an operation; the share operated, ", N$dx_pct$text, ", is a lower bound because the operation cannot be identified before 2017, and it is ", N$op17_pct$text, " among the patients first coded in 2017 or later."),
+    "The day-case share rose from 2017 to 2024; the claims do not record the technique.",
+    "The number of patients fell in 2020 and 2021, the years of the pandemic; the claims do not show the cause.",
+    paste0("The claims record death in ", N$cfr$text, " of the inpatient eye episodes, including episodes without surgery; the claims do not separate operations or give the cause of death."),
+    paste0("A year of death is recorded for ", N$death_pct$text, " of the patients; the claims do not give the cause and the recording is probably incomplete."),
+    paste0("The recorded surgery rate of the not subsidised segments is ", N$icl_agg$text, " times the rate of the subsidised segments, and formal-sector employees have the lowest rate of the five segments, so the gradient is not monotonic; the claims do not show why."),
+    "Operated patients with two or more operations on different dates; the claims do not record which eye was operated.",
+    paste0("The patients with a cataract code are older (", N$age_cat60$text, " aged 60 years and older); across all patients the band of 40 to 59 years is the largest (", N$t1_a4059$text, ")."),
+    "Removed; the claims show diabetes as the second most frequent other disease, an association that the paper does not read as a cause.",
+    paste0("Pooled prevalence of ", N$yau_dr$text, " [Yau 2012] and ", N$teo_dr$text, " [Teo 2021]."),
+    "Statement removed; the reference of 3,000 operations per million is cited to the VISION 2020 literature (Hashemi 2015) and the range of 2,000 to 3,000 is dropped because no source was found.",
+    "The rates by province, island and segment are cumulative: patients of the years observed against one membership file.",
+    "Unit: primary-care contacts."),
+  check.names = FALSE))
+```
+
+*Note.* Edition 4 is the edition of 8 November 2026. The sources of this edition are listed under References. *Source:* this study.
+
+**The correction of the count of cardiometabolic conditions is held.** The correction is not applied to the tables because the slide deck of the analysis folder reads the table (the deck states the share with any condition as `r N$deck_any$text`, and the share would become `r N$deck_any_fix$text`); the correction is held for the principal investigator.
+
+## A.3 Where the exhibits of the earlier edition went {.unnumbered #sec-app-map}
+
+@tbl-map shows where each exhibit of the edition of 8 November 2026 is now, and the sheet of the companion workbook that holds the numbers behind the exhibit.
+
+```{r}
+#| label: tbl-map
+#| tbl-cap: "Where each exhibit of the earlier edition is in this edition"
+# Table: map of the exhibits of edition 4 to this edition, with the sheet of the workbook. Reads data/exhibit_map.csv; writes nothing.
+em <- utils::read.csv("data/exhibit_map.csv", check.names = FALSE, stringsAsFactors = FALSE)
+names(em) <- c("Exhibit of edition 4", "Exhibit of edition 5", "Sheet of the workbook")
+em$`Sheet of the workbook`[is.na(em$`Sheet of the workbook`) | em$`Sheet of the workbook` == ""] <- "-"
+tab(em)
+```
+
+*Note.* The workbook is outputs/cataract_eye_tables_EN.xlsx and holds one sheet for each numbered exhibit with data. *Source:* this study.
+
+## A.4 Inputs of the paper and the checks of the inputs {.unnumbered #sec-app-qa}
+
+```{r}
+#| label: tbl-qa
+#| tbl-cap: "Arithmetic checks of the tables"
+# Table: the four arithmetic checks of the tables (sums, weights, magnitude of the rate, volume of the series). Reads the table qa of R/08_equity.R; writes nothing.
+data.frame(Check = qa$check, Observed = f(qa$observed, 0), Expected = f(qa$expected, 0), Result = qa$status, check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The third check compares the largest annual rate per 100,000 members with the limit of 30,000, and the fourth compares the smallest weighted annual volume with 1. *Source:* this study.

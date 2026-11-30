@@ -1,0 +1,723 @@
+# Results {#sec-results}
+
+## RQ1: How many patients does JKN serve for eye disease, and how has the number changed? {#sec-rq1}
+
+### The patients counted {#sec-rq1-cohort}
+
+**The cohort holds `r N$n_pat$text` patients, and a hospital contact was recorded for `r N$cov_hosp_any$text` of the weighted patients.** Of the `r N$n_members$text` members of the sample, `r N$n_anyfkrtl$text` had at least one hospital claim. Of the members with a hospital claim, `r N$n_eye_dx_pts$text` had a claim with an eye code. Another `r N$n_fktp_only$text` patients had an eye code only in primary care, so the cohort has `r N$n_pat$text` patients and a weighted count of `r N$wt_pat$text` (@tbl-cohort). A hospital contact was recorded for `r N$cov_hosp_any$text` of the weighted patients, primary care alone for `r N$cov_fktp$text` and both levels for `r N$cov_both$text` (@sec-rq5-pathway). A cataract operation was recorded for `r N$n_surg_pts$text` patients, `r N$surg_pt_pct$text` of the cohort.
+
+```{r}
+#| label: tbl-cohort
+#| tbl-cap: "Selection of the cohort, from the members of the sample to the patients with an eye code or a cataract operation. Unit: patients in the sample"
+# Table F.1: STROBE cohort flow from sample members to the analytic cohort. Reads A$cohort_flow; adds sheet F1_cohort_flow to outputs/cataract_eye_tables_EN.xlsx.
+cf <- A$cohort_flow
+flow <- data.frame(
+  step = c("Regular-sample members (denominator)", "Have >=1 FKRTL claim (any)", "FKRTL eye-disease patients (H00-H59)",
+           "FKTP eye patients (FKP15 H)", "Cataract-surgery patients (INA-CBG)", "Analytic cohort (eye, FKTP+FKRTL)"),
+  n = c(cf$member_cohort, cf$any_fkrtl_claim, cf$eye_dx_pts, cf$fktp_eye_pts, cf$surg_pts, cf$analytic_cohort))
+addXL("F1_cohort_flow", flow)
+data.frame(`Cohort step` = c("Members of the regular sample", "Members with a hospital claim", "Patients with an eye code in a hospital claim",
+                             "Patients with an eye code in primary care", "Patients with a cataract operation (2017 onward)", "Patients in the cohort"),
+           `Count (sample)` = fmt(flow$n), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The steps do not form a funnel because the primary-care and hospital code groups overlap. The cohort combines all patients from both groups. Patients with a cataract operation remain in the cohort wherever the operation was recorded. In hospital claims, the screening code Z01.0 (eye examination) appears for `r N$z010$text` patients and Z96.1 (the state after lens implantation) for `r N$z961$text` patients. Neither code counts as active eye disease. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Other eye disease and refractive error are the diagnostic groups of `r N$grp_other_refr$text` of the weighted patients, and the two cataract groups hold `r N$grp_cat$text`.** Other eye disease accounts for `r N$grp_other$text` of the weighted patients and refractive error for `r N$grp_refr$text`, while senile cataract (H25) accounts for `r N$grp_h25$text` and the other cataract codes (H26 and H28) for `r N$grp_h26$text` (@fig-grp). Glaucoma accounts for `r N$grp_glc$text`, diabetic retinopathy for `r N$grp_dr$text` and retinal detachment for `r N$grp_rd$text`. Other eye disease includes every code H00 to H59 outside the listed groups, such as conjunctivitis, so most patients with eye disease in the claims have mild or common conditions.
+
+```{r}
+#| label: fig-grp
+#| fig-cap: "**Other eye disease and refractive error make up most patients, and the cataract groups make up a smaller share.** Weighted patients by diagnostic group, ranked by clinical priority with cataract first; the number and the share of all patients are written beside each bar. Unit: weighted patients over 2015 to 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.1
+# Figure A2: patients by diagnostic group. Reads A$strata_patient; adds sheet A2_diagnostic_subgroups to outputs/cataract_eye_tables_EN.xlsx.
+sp <- A$strata_patient |> mutate(grp=fct_reorder(grp, weighted))
+addXL("A2_diagnostic_subgroups", sp)
+sp$grp <- dl(sp$grp)
+ggplot(sp, aes(weighted, grp, fill=grp)) + geom_col(width=.72, show.legend=FALSE) +
+  geom_text(aes(label=paste0(fmt(weighted)," (",pct_w,"%)")), hjust=-0.03, size=3, color=NAVY) +
+  scale_fill_manual(values=setNames(rev(COLS7), levels(sp$grp))) +
+  scale_x_continuous(labels=label_number(scale=1e-6, suffix="M"), expand=expansion(mult=c(0,.22))) +
+  labs(x="Patients (weighted)", y=NULL) + th()
+```
+
+### Patients served each year {#sec-rq1-trend}
+
+**The weighted number of patients served rose from `r N$y15$text` in 2015 to `r N$y24$text` in 2024, and the rate per 100,000 members rose from `r N$rate15$text` to `r N$rate24$text`.** Over the ten years, national scheme membership rose from `r N$djsn15$text` million to `r N$djsn24$text` million, a rise of `r N$mem_rise$text`, while the weighted number of patients rose by `r N$pat_rise$text` (@fig-rate, @fig-total). The patient count fell from `r N$y19$text` in 2019 to `r N$y20$text` in 2020 and `r N$y21$text` in 2021, then reached `r N$ymax$text` in 2024. The largest rise was from `r N$y16$text` in 2016 to `r N$y17$text` in 2017. The claims cannot separate more eye care from more complete records in the first years of the scheme. Sample counts rose from `r N$raw15$text` to `r N$raw24$text` patients.
+
+```{r}
+#| label: fig-rate
+#| fig-cap: "**The rate of patients served per 100,000 members rose from 2015 to 2024, with a dip in 2020 and 2021.** Weighted patients served per 100,000 members of the national scheme in each year; the shaded band marks 2020 and 2021. Unit: patients per 100,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; members from the totals of the national social security council."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A1: patients served per 100,000 JKN members by year. Reads A$prev_year_total; adds sheet A1_served_prev_per100k to outputs/cataract_eye_tables_EN.xlsx.
+pv <- A$prev_year_total |> mutate(rate=per100k(wt_pts,yr))
+addXL("A1_served_prev_per100k", pv)
+ggplot(pv, aes(yr, rate)) +
+  geom_line(color=NAVY, linewidth=1) + geom_point(color=NAVY, size=2.4) +
+  geom_text(aes(label=fmt(rate)), vjust=-0.9, size=3, color=NAVY, fontface="bold") +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=-Inf, ymax=Inf, alpha=.07, fill=RED) +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  labs(x=NULL, y="Patients per 100,000 members") + th()
+```
+
+```{r}
+#| label: fig-total
+#| fig-cap: "**The weighted number of patients served rose over the ten years, with a dip in 2020 and 2021.** Weighted patients served in each year, with the number above each bar. Unit: weighted patients per year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A1b: weighted number of patients served per year. Reads A$prev_year_total.
+pv2 <- A$prev_year_total
+ggplot(pv2, aes(yr, wt_pts)) + geom_col(fill=BLUE, width=.66) +
+  geom_text(aes(label=fmt(wt_pts)), vjust=-0.5, size=2.7, color=NAVY) +
+  yrx() + scale_y_continuous(labels=label_number(scale=1e-6, suffix="M"), expand=expansion(mult=c(0,.12))) +
+  labs(x=NULL, y="Patients (weighted)") + th()
+```
+
+**A fixed group of patients is not seen more often over the years, consistent with a national rise that comes from patients added to the claims.** Among the `r N$stable_n$text` patients seen in 2016 or earlier and again in 2023 or later, the weighted number seen in a year was `r N$st17$text` in 2017 and `r N$st22$text` in 2022 (@fig-stable). Over the same years, the national number rose from `r N$y17$text` to `r N$y22$text`. Contacts for individual patients are intermittent, with between `r N$st_lo$text` and `r N$st_hi$text` of the fixed group seen in each year from 2017 to 2022.
+
+```{r}
+#| label: fig-stable
+#| fig-cap: "**In a fixed group of patients, the number seen in a year falls after 2016 and returns in 2023.** Patients served per 100,000 members among the patients seen in 2016 or earlier and again in 2023 or later. Unit: patients per 100,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure A1c: prevalence in the stable cohort (seen in 2016 or earlier and again in 2023 or later). Reads A$stable_prev; adds sheet A2_stable_cohort to outputs/cataract_eye_tables_EN.xlsx.
+stab <- A$stable_prev |> mutate(rate=per100k(wt_pts,yr))
+addXL("A2_stable_cohort", stab)
+ggplot(stab, aes(yr, rate)) + geom_line(color=PURPLE, linewidth=1) + geom_point(color=PURPLE, size=2.2) +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  labs(x=NULL, y="Patients per 100,000 members") + th()
+```
+
+## RQ2: Who are the patients, and how do the patients differ from the members of JKN? {#sec-rq2}
+
+**Women are `r N$t1_fem$text` of the patients and `r N$t1_fem_gp$text` of the members, and patients aged 40 to 59 years are the largest age band.** Women are `r N$t1_fem$text` of the weighted patients, against `r N$t1_fem_gp$text` of the members, a representation index of `r N$ri_fem$text` (@tbl-table1). Adults aged 40 to 59 years account for `r N$t1_a4059$text` of patients against `r N$t1_a4059_gp$text` of members, while adults aged 18 to 39 years account for `r N$t1_a1839$text` against `r N$t1_a1839_gp$text`. The share aged 60 years and older is `r N$t1_a60$text` among patients and `r N$t1_a60_gp$text` among members. The hospital column holds more patients aged 60 years and older (`r N$t1_a60_fkrtl$text`) than the primary-care column (`r N$t1_a60_fktp$text`).
+
+```{r}
+#| label: tbl-table1
+#| tbl-cap: "Characteristics of the patients and of the members of JKN. Unit: column per cent, weighted"
+# Table 1: patient characteristics for primary care, hospital, overall and the general JKN membership. Reads A$table1 and A$table1_n; adds sheet Table1_characteristics.
+t1 <- A$table1; t1n <- A$table1_n
+addXL("Table1_characteristics", t1)
+t1d <- t1; t1d$char <- dl(t1d$char); t1d$level <- dl(t1d$level)
+t1d <- rbind(t1d, data.frame(char = "Weighted number", level = "Patients or members", FKTP = t1n$wt[1], FKRTL = t1n$wt[2], Overall = t1n$wt[3], GeneralPop = t1n$wt[4]))
+t1d[] <- lapply(t1d, function(c) if (is.numeric(c)) ifelse(is.na(c), "-", ifelse(c > 1000, fmt(c), f(c, 1))) else c)
+gt::gt(t1d, groupname_col="char") |>
+  gt::cols_label(level="Characteristic", FKTP="Primary care", FKRTL="Hospital", Overall="All patients", GeneralPop="All members") |> gfmt()
+```
+
+*Note.* The primary-care and hospital columns overlap because both count patients with contacts at both levels. The last row gives the weighted number of patients or members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**Patients with a cataract code are older than patients with other eye diseases.** Of the weighted patients with a cataract code and a recorded age, `r N$age_cat60$text` are aged 60 years and older and `r N$age_cat_u18$text` are younger than 18 years, whereas `r N$age_oth60$text` of the patients with another eye disease are aged 60 years and older and `r N$age_oth_u18$text` are younger than 18 years (@tbl-age-group). Women outnumber men in every age band of the pyramid, with the largest difference at 18 to 39 years, where women account for `r N$pyr_f1839$text` of patients (@fig-pyramid). The overall share of patients aged 60 years and older is close to the share among members because the refractive error and other eye disease groups account for most patients and include few patients aged 60 years and older.
+
+```{r}
+#| label: tbl-age-group
+#| tbl-cap: "Age of the patients with a cataract code and of the patients with another eye disease. Unit: per cent of weighted patients with a recorded age"
+# Table: age bands of the cataract groups against the other eye diseases (new in edition 5). Reads the checks of R/10_checks.R; writes outputs/tables/check_age.csv.
+gtab(CK$age, dec = 1) |> gt::fmt_number(columns = 2, decimals = 0, use_seps = TRUE)
+```
+
+*Note.* The cataract groups are senile cataract (H25) and the other cataract codes (H26 and H28), and age is measured in the year of first contact. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-pyramid
+#| fig-cap: "**Female patients outnumber male patients in every age band, and the excess is largest at 18 to 39 years.** Weighted patients by age band and sex, in the age of the first contact. Unit: weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure A3: age and sex structure of the patients. Reads the patient table pt; adds sheet A3_age_sex to outputs/cataract_eye_tables_EN.xlsx.
+asx <- pt |> filter(!is.na(age_kat), sex_lab %in% c("Male","Female")) |> count(age_kat, sex_lab, wt=w, name="wt")
+addXL("A3_age_sex", asx)
+asx <- asx |> mutate(wt2=ifelse(sex_lab == "Male", -wt, wt), age_kat = dl(age_kat))
+ggplot(asx, aes(wt2, age_kat, fill=sex_lab)) + geom_col(width=.7) +
+  scale_fill_manual(values=setNames(c(BLUE,RED), c("Male","Female")), name=NULL) +
+  scale_x_continuous(labels=function(x) fmt(abs(x))) +
+  labs(x="Patients (weighted)", y=NULL) + th()
+```
+
+**Members of the formal-sector and the self-paying segments are over-represented among the patients, and members of the two subsidised segments are under-represented.** Formal-sector employees (PPU) account for `r N$t1_ppu$text` of patients and `r N$t1_ppu_gp$text` of members, a representation index of `r N$ri_ppu$text`, while informal self-paying members (PBPU) have an index of `r N$ri_pbpu$text`. The index is `r N$ri_apbn$text` for the central-subsidised segment (PBI APBN) and `r N$ri_apbd$text` for the regional-subsidised segment (PBI APBD) (@tbl-repr). Patients occupy ward class III less than members (`r N$t1_k3$text` against `r N$t1_k3_gp$text`) and classes I and II more, with indices of `r N$ri_k1$text` and `r N$ri_k2$text`, the same pattern as for the membership segments.
+
+```{r}
+#| label: tbl-repr
+#| tbl-cap: "Representation index of the patients against the members, by membership segment and island. Unit: share of patients divided by share of members"
+# Table I0: representation index of patients against the general membership, for the membership segments and the islands. Reads A$repr_index; adds sheet I1_representation_index.
+ri <- A$repr_index |> filter(char %in% c("Membership Segment","Island")) |>
+  select(char, level, Overall, GeneralPop, repr) |> arrange(char, desc(repr))
+addXL("I1_representation_index", ri)
+ri$char <- dl(ri$char); ri$level <- dl(ri$level)
+data.frame(Group = ri$char, Category = ri$level, `Patients (%)` = f(ri$Overall, 1), `Members (%)` = f(ri$GeneralPop, 1), `Index` = f(ri$repr, 2), check.names = FALSE) |>
+  gt::gt(groupname_col = "Group") |> gfmt()
+```
+
+*Note.* A value above 1 means the group accounts for a larger share of patients than of members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+## RQ3: Where do the patients live, and where are the patients registered for care? {#sec-rq3}
+
+**Java holds `r N$isl_java$text` of the patients and Sumatra holds `r N$isl_sum$text`, and Maluku and Papua hold `r N$isl_mp$text` of the patients against `r N$isl_mp_gp$text` of the members.** Java, Sumatra and Sulawesi together account for `r N$isl_top3$text` of the weighted patients (@fig-island). Maluku and Papua have a representation index of `r N$ri_mp$text` and Bali and Nusa Tenggara an index of `r N$ri_bn$text` (@tbl-repr), so the patients are fewer than the members in the eastern islands. Three provinces on Java (West Java, Central Java and East Java) account for `r N$prov_top3$text` of the weighted patients, and DKI Jakarta accounts for `r N$prov_jkt$text` (@tbl-prov). Patients with an unknown province account for `r N$prov_unk$text` of the weighted total and are excluded from the table.
+
+```{r}
+#| label: fig-island
+#| fig-cap: "**Java holds more than half of the patients.** Weighted patients by island of residence, with the share of all patients beside each bar. Unit: weighted patients over 2015 to 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure A4: patients by island of residence. Reads A$geo_island; adds sheet A4_geo_island to outputs/cataract_eye_tables_EN.xlsx.
+addXL("A4_geo_island", A$geo_island)
+gi <- A$geo_island |> mutate(island=fct_reorder(island, wt_pts)); gi$island <- dl(gi$island)
+ggplot(gi, aes(wt_pts, island, fill=island)) + geom_col(show.legend=FALSE, width=.7) +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-0.1, size=3, color=NAVY) +
+  scale_fill_manual(values=setNames(rev(COLS7[1:nrow(gi)]), levels(gi$island))) +
+  scale_x_continuous(labels=label_number(scale=1e-6,suffix="M"), expand=expansion(mult=c(0,.14))) +
+  labs(x="Patients (weighted)", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-prov
+#| tbl-cap: "The twelve provinces with the most patients. Unit: patients"
+# Table A4b: the twelve provinces with the most patients. Reads A$geo_prov; adds sheet A4_geo_prov to outputs/cataract_eye_tables_EN.xlsx.
+gp <- A$geo_prov |> filter(prov_name!="Tidak diketahui", prov_name!="Unknown") |> head(12) |> select(prov_name, island, raw_pts, wt_pts, pct)
+addXL("A4_geo_prov", gp)
+data.frame(Province = gp$prov_name, Island = dl(gp$island), `Patients (sample)` = fmt(gp$raw_pts), `Patients (weighted)` = fmt(gp$wt_pts), `Share (%)` = f(gp$pct, 1), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* Each share uses all weighted patients as the denominator, including patients with an unknown province. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The registered facility is in the province of residence for `r N$mf_prov$text` of members with an eye code and in the district of residence for `r N$mf_kab$text`.** In the sample, `r N$mf_tot$text` members with an eye code have a recorded residence and registered facility (@tbl-facility). The same-district share is lowest among members with province code 98 or 99 and among members in DKI Jakarta, at `r N$mf_jkt$text` (@tbl-outdistrict).
+
+```{r}
+#| label: tbl-facility
+#| tbl-cap: "Residence and registered facility of the patients with a recorded residence. Unit: members"
+# Table E1: residence against registered facility. Reads A$mf_geo; adds sheet E1_member_facility to outputs/cataract_eye_tables_EN.xlsx.
+mf <- A$mf_geo
+mfdf <- data.frame(metric=c("Eye members (geo recorded)", "% registered facility same province", "% registered facility same district"),
+  value=c(fmt(mf$tot), paste0(mf$same_prov,"%"), paste0(mf$same_kab,"%")))
+addXL("E1_member_facility", mfdf)
+data.frame(Measure = c("Members with a recorded residence and facility", "Registered facility in the province of residence", "Registered facility in the district of residence"),
+           Value = mfdf$value) |> gt() |> gfmt()
+```
+
+*Note.* The table covers sample members with an eye code. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-outdistrict
+#| tbl-cap: "The ten provinces with the lowest share of members whose registered facility lies in the district of residence. Unit: members"
+# Table E2: provinces with the lowest residence-facility match. Reads A$mf_geo_prov; adds sheet E2_out_of_district to outputs/cataract_eye_tables_EN.xlsx.
+mfp <- A$mf_geo_prov |> arrange(pct_same_kab) |> head(10)
+addXL("E2_out_of_district", mfp)
+lu <- CL$prov_lu
+mfp$label <- ifelse(mfp$prov %in% lu$prov[lu$prov <= 94], lu$prov_name[match(mfp$prov, lu$prov)], paste("Province code", mfp$prov))
+data.frame(Province = mfp$label, `Members (sample)` = fmt(mfp$members), `Same district (%)` = f(mfp$pct_same_kab, 1), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The table lists only provinces with at least 50 members and shows the codes 95 to 99 because the membership file does not identify the corresponding provinces. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ4: How much cataract surgery does JKN pay for? {#sec-rq4}
+
+### Volume and the cataract surgical rate {#sec-rq4-volume}
+
+**The weighted cataract operations rose from `r N$sv17$text` in 2017 to `r N$sv24$text` in 2024, and the cataract surgical rate stayed below 3,000 operations per million members in every year.** The rate was `r N$csr17$text` operations per million members in 2017 and `r N$csr24$text` in 2024, with the later rate `r N$csr24_gap$text` operations per million below the VISION 2020 literature’s minimum reference of `r N$csr_ref$text` [@hashemi2015] (@fig-csr, @tbl-volume). The operation count fell to `r N$sv20$text` in 2020, when the pandemic began, and rose after 2021. The sample contains `r N$sv_raw24$text` operations in 2024. The surgery package can be identified only from 2017, so the series covers eight years. The rate divides JKN operations by JKN members, so the rate applies only to the JKN membership.
+
+```{r}
+#| label: fig-csr
+#| fig-cap: "**The cataract surgical rate rose from 2017 to 2024 and stayed below the reference of 3,000 operations per million members.** Weighted operation episodes per million members of the national scheme in each year; the dashed line marks 3,000 operations per million, the reference rate of the VISION 2020 literature. Unit: operations per million members. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15; members from the totals of the national social security council."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A5: cataract surgical rate per million JKN members. Reads A$surg_vol_year; adds sheet A5_cataract_surgical_rate to outputs/cataract_eye_tables_EN.xlsx.
+sv <- A$surg_vol_year |> mutate(csr = round(wt_episodes/denom$jkn[match(yr,denom$yr)]*1e6))
+addXL("A5_cataract_surgical_rate", sv)
+ggplot(sv, aes(yr, csr)) + geom_col(fill=TEAL, width=.66) +
+  geom_text(aes(label=fmt(csr)), vjust=-0.5, size=3, color=NAVY, fontface="bold") +
+  geom_hline(yintercept=3000, linetype="dashed", color=RED) +
+  annotate("text", x=2018, y=3200, label="Reference rate of 3,000 per million", size=3, color=RED) +
+  scale_x_continuous(breaks=2017:2024, labels=function(x) paste0("'",substr(x,3,4))) +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(x=NULL, y="Operations per million members") + th()
+```
+
+```{r}
+#| label: tbl-volume
+#| tbl-cap: "Cataract operations by year. Unit: operation episodes (one date of operation of one patient)"
+# Table A5b: cataract-surgery episodes and patients per year. Reads A$surg_vol_year; adds sheet A5_surgery_volume to outputs/cataract_eye_tables_EN.xlsx.
+sv2 <- A$surg_vol_year |> select(yr, raw_episodes, wt_episodes, raw_pts)
+addXL("A5_surgery_volume", sv2)
+data.frame(Year = as.character(sv2$yr), `Operations (sample)` = fmt(sv2$raw_episodes), `Operations (weighted)` = fmt(sv2$wt_episodes), `Patients operated (sample)` = fmt(sv2$raw_pts), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The workbook and Appendix A.1 report weighted operated patients by year, counting each patient once. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15.
+
+### Second operations, day cases and the time to surgery {#sec-rq4-process}
+
+**Of the operated patients, `r N$bilat_pct$text` had two or more operations on different dates, and the share of day-case operations rose from `r N$dc17$text` in 2017 to `r N$dc24$text` in 2024.** Of the `r N$n_surg_pts$text` operated patients in the sample, `r N$n_one$text` had one operation, `r N$n_two$text` had two, and `r N$n_more$text` had three or more (@fig-secondeye). The claims do not identify the operated eye, so the second operation serves as a proxy for surgery on the second eye. The day-case share rose in every year of the series (@fig-daycase), and the standard tier accounts for `r N$tier_std$text` of operation claims.
+
+```{r}
+#| label: fig-secondeye
+#| fig-cap: "**About half of the operated patients had a second operation on another date.** Operated patients by the number of operation episodes of the patient, with the share of all operated patients beside each bar. Unit: operated patients in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure A6: number of operation episodes per patient (second-eye proxy). Reads A$second_eye; adds sheet A6_second_eye to outputs/cataract_eye_tables_EN.xlsx.
+se <- A$second_eye
+addXL("A6_second_eye", se)
+se$n_surgeries <- dl(se$n_surgeries)
+ggplot(se, aes(reorder(n_surgeries, ord), n_patients, fill=n_surgeries)) + geom_col(width=.66, show.legend=FALSE) +
+  geom_text(aes(label=paste0(fmt(n_patients)," (",pct,"%)")), vjust=-0.5, size=3, color=NAVY) +
+  scale_fill_manual(values=COLS7[1:nrow(se)]) +
+  scale_y_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x=NULL, y="Patients") + th()
+```
+
+```{r}
+#| label: fig-daycase
+#| fig-cap: "**The share of cataract operations done as day cases rose from 2017 to 2024.** Day-case claims as a share of all cataract operation claims in each year. Unit: per cent of operation claims in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-width: 8
+#| fig-height: 4.1
+# Figure A7: day-case share of cataract-surgery claims by year. Reads A$daycase_year; adds sheet A7_daycase_share to outputs/cataract_eye_tables_EN.xlsx.
+dc <- A$daycase_year |> filter(raw_surg_claims>0)
+addXL("A7_daycase_share", dc)
+ggplot(dc, aes(yr, pct_daycase)) + geom_line(color=GREEN, linewidth=1) + geom_point(color=GREEN, size=2.3) +
+  geom_text(aes(label=paste0(pct_daycase,"%")), vjust=-0.9, size=3, color=NAVY, fontface="bold") +
+  scale_x_continuous(breaks=2017:2024, labels=function(x) paste0("'",substr(x,3,4))) +
+  scale_y_continuous(limits=c(0,100), expand=expansion(mult=c(0,.1))) +
+  labs(x=NULL, y="Day cases (% of operation claims)") + th()
+```
+
+**Of the `r N$dx_n_cat$text` patients with a cataract code, `r N$dx_pct$text` are recorded as operated, after a median of `r N$dx_med$text` days from the first cataract code to the first operation.** The recorded share is a lower bound for the share operated because the operation cannot be identified before 2017, and the recorded share is `r N$op17_pct$text` among patients with a first cataract code in 2017 or later (Appendix A.1). The claims do not show how many patients needed an operation, so the count of remaining patients cannot measure unmet need (@tbl-dxsurg). For the `r N$los_n$text` inpatient operations in the sample, stays lasted a median of `r N$los_med$text` days and a mean of `r N$los_mean$text` days, with a 90th percentile of `r N$los_p90$text` days (@tbl-surglos).
+
+```{r}
+#| label: tbl-dxsurg
+#| tbl-cap: "From a cataract code to the first operation. Unit: patients with a cataract code in the sample"
+# Table A8: time from cataract diagnosis to surgery. Reads A$dx_to_surgery; adds sheet A8_dx_to_surgery to outputs/cataract_eye_tables_EN.xlsx.
+ds <- A$dx_to_surgery
+dtab <- data.frame(metric=c("Cataract (dx) patients served", "Of whom operated", "% operated", "Median days dx -> surgery"),
+  value=c(fmt(ds$n_cataract), fmt(ds$n_operated), paste0(ds$pct_operated,"%"), paste0(ds$median_days_dx_to_surg," ","days")))
+addXL("A8_dx_to_surgery", dtab)
+data.frame(Measure = c("Patients with a cataract code", "Of whom with an operation recorded", "Share with an operation recorded", "Median days from the first cataract code to the first operation"),
+           Value = dtab$value) |> gt() |> gfmt()
+```
+
+*Note.* The median includes patients with a first operation on or after the first cataract code. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-surglos
+#| tbl-cap: "Length of stay of inpatient cataract operations. Unit: inpatient operation episodes in the sample"
+# Table C2a: length of stay of inpatient cataract surgery. Reads A$surg_los; adds sheet C2_surg_los to outputs/cataract_eye_tables_EN.xlsx.
+sl <- A$surg_los
+losdf <- data.frame(metric=c("N (inpatient)", "Mean LOS (days)", "Median LOS", "P90 LOS"), value=c(fmt(sl$n_inp), sl$mean_los, sl$median_los, sl$p90_los))
+addXL("C2_surg_los", losdf)
+data.frame(Measure = c("Inpatient operations", "Mean stay (days)", "Median stay (days)", "90th percentile of the stay (days)"), Value = losdf$value) |> gt() |> gfmt()
+```
+
+*Note.* Length of stay counts days between admission and discharge, from 0 to 60 days. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024.
+
+## RQ5: Where is eye care delivered, and how do patients reach the hospital? {#sec-rq5}
+
+### Primary care and hospital {#sec-rq5-pathway}
+
+**Of the weighted patients, `r N$cov_fktp$text` were seen in primary care only, `r N$cov_both$text` at both levels and `r N$cov_hosp$text` in hospital only.** Patients with a hospital contact therefore account for a little more than half of the weighted patients (@fig-coverage). The analysis draws primary-care claims with an eye code from the whole sample, including people without a hospital eye claim, so the share of patients seen in primary care only depends on the definition used. Most primary-care contacts are for other eye disease (`r N$fk_other$text` of weighted contacts) and refractive error (`r N$fk_refr$text`), and senile cataract accounts for `r N$fk_h25$text` (@tbl-fktpdx).
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "**Four in ten patients were seen in primary care only, and half were seen at both levels.** Weighted patients by the level of care at which an eye contact was recorded, with the share of all patients beside each bar. Unit: weighted patients over 2015 to 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.5
+# Figure B1: patients seen in primary care only, hospital only or both. Reads A$coverage; adds sheet B2_coverage to outputs/cataract_eye_tables_EN.xlsx.
+addXL("B2_coverage", A$coverage |> select(grpc, raw, wt, pct))
+cov <- A$coverage |> mutate(grpc=fct_reorder(grpc, wt)); cov$grpc <- dl(cov$grpc)
+ggplot(cov, aes(wt, grpc, fill=grpc)) + geom_col(show.legend=FALSE, width=.66) +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-0.1, size=3, color=NAVY) +
+  scale_fill_manual(values=COLS7[1:nrow(cov)]) +
+  scale_x_continuous(labels=label_number(scale=1e-6,suffix="M"), expand=expansion(mult=c(0,.14))) +
+  labs(x="Patients (weighted)", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-fktpdx
+#| tbl-cap: "Primary-care eye contacts by diagnostic group. Unit: primary-care contacts"
+# Table B2: primary-care contacts by diagnostic group. Reads A$fktp_dx; adds sheet B1_fktp_dx to outputs/cataract_eye_tables_EN.xlsx.
+fd <- A$fktp_dx |> filter(!is.na(grp)) |> select(grp, raw, wt) |> arrange(desc(wt))
+addXL("B1_fktp_dx", fd)
+data.frame(`Diagnostic group` = dl(fd$grp), `Contacts (sample)` = fmt(fd$raw), `Contacts (weighted)` = fmt(fd$wt), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* A contact is one primary-care claim with an eye code, so a patient with several contacts counts several times. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Hospital setting and facilities {#sec-rq5-hospital}
+
+**Of the weighted hospital contacts, `r N$set_out$text` are outpatient visits, and private hospitals and clinics file `r N$own_priv$text` of the hospital contacts.** The sample includes `r N$set_out_raw$text` outpatient visits, compared with `r N$set_in_raw$text` inpatient episodes (@fig-setting, @tbl-setting). Private facilities file `r N$own_priv_raw$text` contacts and public facilities `r N$own_pub_raw$text` (@tbl-owner). The mean stay for inpatient eye care is longest in class A hospitals at `r N$los_a$text` days and shortest in class D hospitals at `r N$los_d$text` days (@tbl-loshosp).
+
+```{r}
+#| label: fig-setting
+#| fig-cap: "**Hospital eye care is mostly outpatient care.** Weighted hospital contacts by outpatient visit or inpatient episode, with the number beside each bar. Unit: weighted hospital contacts over 2015 to 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.4
+# Figure C1: hospital contacts, outpatient versus inpatient. Reads A$setting_split; adds sheet C1_setting to outputs/cataract_eye_tables_EN.xlsx.
+addXL("C1_setting", A$setting_split)
+ss <- A$setting_split |> mutate(setting=fct_reorder(setting, wt)); ss$setting <- dl(ss$setting)
+ggplot(ss, aes(wt, setting, fill=setting)) + geom_col(show.legend=FALSE, width=.6) +
+  geom_text(aes(label=fmt(wt)), hjust=-0.05, size=3, color=NAVY) +
+  scale_fill_manual(values=c(BLUE,NAVY)) +
+  scale_x_continuous(labels=label_number(scale=1e-6,suffix="M"), expand=expansion(mult=c(0,.16))) +
+  labs(x="Contacts (weighted)", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-setting
+#| tbl-cap: "Hospital eye contacts by setting. Unit: hospital contacts"
+# Table C1b: hospital contacts by setting. Reads A$setting_split.
+data.frame(Setting = dl(A$setting_split$setting), `Contacts (sample)` = fmt(A$setting_split$raw), `Contacts (weighted)` = fmt(A$setting_split$wt), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* A contact is one hospital claim with an eye code or a cataract operation. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-loshosp
+#| tbl-cap: "Stay of inpatient eye care by class of hospital. Unit: inpatient episodes in the sample"
+# Table C2b: length of stay of inpatient eye care by hospital class (classes with at least 20 episodes). Reads A$los_class; adds sheet C2_los_class to outputs/cataract_eye_tables_EN.xlsx.
+lc <- A$los_class |> filter(n_inp>=20)
+addXL("C2_los_class", lc)
+data.frame(`Class of hospital` = dl(lc$kelas_rs), `Inpatient episodes` = fmt(lc$n_inp), `Mean stay (days)` = f(lc$mean_los, 1), `Median stay (days)` = f(lc$median_los, 0), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* Classes with fewer than 20 episodes are not shown. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-owner
+#| tbl-cap: "Hospital eye contacts by ownership of the facility. Unit: hospital contacts"
+# Table C3: ownership of the facility. Reads A$ownership; adds sheet C3_ownership to outputs/cataract_eye_tables_EN.xlsx.
+addXL("C3_ownership", A$ownership)
+data.frame(Ownership = dl(A$ownership$owner), `Contacts (sample)` = fmt(A$ownership$raw), `Contacts (weighted)` = fmt(A$ownership$wt), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The class “other” covers facilities with ownership not recorded as public or private. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Referral {#sec-rq5-referral}
+
+**Where the referral number is recorded, `r N$ref_lo$text` to `r N$ref_hi$text` of the hospital claims of the patients carry a referral from primary care, from 2018 to 2023.** The share of hospital claims with a referral number rose from `r N$ref18$text` in 2018 to `r N$ref20$text` in 2020 and stayed between `r N$ref_lo2$text` and `r N$ref_hi2$text` from 2021 to 2023 (@fig-refrate). All claims in 2015 and 2016 lack a referral number, so the figure gives a lower bound for referrals. Of the claims with a recorded type of referrer, primary clinics (*klinik pratama*) file `r N$rf_pc$text`, health centres (Puskesmas) `r N$rf_pus$text`, hospitals `r N$rf_hosp$text` and general practitioners `r N$rf_gp$text` (@tbl-referrer). Of the claims with a recorded referral facility, `r N$rg_same$text` stay in the district of the referring facility, `r N$rg_cross$text` cross a district boundary within the province and `r N$rg_prov$text` cross a province boundary (@tbl-refgeo).
+
+```{r}
+#| label: fig-refrate
+#| fig-cap: "**The share of hospital claims with a recorded referral from primary care rose from 2018 to 2020 and stayed near two thirds.** Hospital claims of the patients with a referral number, as a share of all hospital claims of the patients, 2018 to 2023. Unit: per cent of hospital claims in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2018-2023."
+#| fig-width: 8
+#| fig-height: 3.4
+# Figure D0: share of hospital claims that arrive with a primary-care referral, by year. Reads A$referral_rate_year; adds sheet D1_referral_rate to outputs/cataract_eye_tables_EN.xlsx.
+rr <- A$referral_rate_year |> filter(yr>=2018, yr<=2023)
+addXL("D1_referral_rate", A$referral_rate_year)
+ggplot(rr, aes(yr, pct_via_fktp)) + geom_col(fill=TEAL, width=.62) +
+  geom_text(aes(label=paste0(pct_via_fktp,"%")), vjust=-0.5, size=3, color=NAVY) +
+  scale_x_continuous(breaks=2018:2023, labels=function(x) paste0("'",substr(x,3,4))) +
+  scale_y_continuous(limits=c(0,100), expand=expansion(mult=c(0,.1))) +
+  labs(x=NULL, y="Claims with a referral (%)") + th()
+```
+
+```{r}
+#| label: tbl-referrer
+#| tbl-cap: "Type of referrer of the hospital claims with a recorded referrer. Unit: hospital claims"
+# Table D1: type of referrer (types with at least 50 claims, up to eight). Reads A$referrer_type; adds sheet D2_referrer to outputs/cataract_eye_tables_EN.xlsx.
+rt <- A$referrer_type |> filter(raw>=50) |> head(8) |> select(perujuk, raw, pct)
+addXL("D2_referrer", rt)
+data.frame(Referrer = dl(rt$perujuk), `Claims (sample)` = fmt(rt$raw), `Share (%)` = f(rt$pct, 1), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The primary clinic is the private first-level clinic (*klinik pratama*). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-refgeo
+#| tbl-cap: "Referral across districts and provinces. Unit: hospital claims with a recorded referral facility"
+# Table D2: referral geography. Reads A$referral_geo; adds sheet D3_referral_geo to outputs/cataract_eye_tables_EN.xlsx.
+rg <- A$referral_geo
+rgdf <- data.frame(kategori=c("Same district", "Cross-district (same province)", "Cross-province"),
+  n=c(rg$same_kab, rg$cross_kab, rg$cross_prov), pct=round(100*c(rg$same_kab, rg$cross_kab, rg$cross_prov)/rg$tot,1))
+addXL("D3_referral_geo", rgdf)
+data.frame(Referral = c("Same district", "Another district in the same province", "Another province"), Claims = fmt(rgdf$n), `Share (%)` = f(rgdf$pct, 1), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The table compares the facility on the claim with the referring facility and excludes claims without a referring facility. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ6: What do the claims show about retinopathy, complications, deaths, follow-up and other diseases? {#sec-rq6}
+
+### Retinopathy, complications and deaths {#sec-rq6-quality}
+
+**A retinopathy code is recorded for `r N$dr_pct$text` of the `r N$dr_n$text` people with a diabetes code, far below the `r N$teo_dr$text` to `r N$yau_dr$text` found in population studies.** Among people with a code E10 to E14 in any hospital claim, `r N$dr_with$text` also have a retinopathy code (@tbl-dr). The share measures recorded detection and not screening coverage, because a retinal examination without a finding leaves no code and an examination outside JKN leaves no claim. The comparison with population studies [@teo2021; @yau2012] suggests the claims record retinopathy for fewer people than expected from the population studies.
+
+```{r}
+#| label: tbl-dr
+#| tbl-cap: "People with a diabetes code and a retinopathy code. Unit: people in the sample"
+# Table F1: detection of diabetic retinopathy among people with a diabetes code. Reads A$dr_screening; adds sheet F1_dr_screening to outputs/cataract_eye_tables_EN.xlsx.
+dr <- A$dr_screening
+drdf <- data.frame(metric=c("People with diabetes served (E1x)", "Of whom with a retinopathy claim (H36/E1x.3)", "% with a retinopathy claim (detection proxy)"),
+  value=c(fmt(dr$n_diabetics), fmt(dr$n_with_dr), paste0(dr$pct_dr,"%")))
+addXL("F1_dr_screening", drdf)
+data.frame(Measure = c("People with a diabetes code in a hospital claim", "Of whom with a retinopathy code", "Share with a retinopathy code"), Value = drdf$value) |> gt() |> gfmt()
+```
+
+*Note.* The retinopathy code is H36 or a diabetic retinopathy sub-code E10.3 to E14.3. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**The claims record few complications and few deaths, and both are probably recorded incompletely.** The claims carry an endophthalmitis code (H44.0) for `r N$h440_pts$text` patients and a code for infection of an ocular prosthesis (T85.7) on `r N$t857_claims$text` claims. Either marker appears for `r N$compl_surg$text` operated patients, or `r N$compl_pct$text` of the operated patients (@tbl-compl). A meta-analysis of cataract surgery found endophthalmitis in `r N$chen_diab$text` of operations in people with diabetes and `r N$chen_nodiab$text` in people without diabetes [@chen2025], and the share of operated patients with a marker is below the figures of the meta-analysis, a difference that is consistent with incomplete recording, so the markers do not allow a rate of complications. A year of death is recorded for `r N$deaths$text` patients, `r N$death_pct$text` of the cohort. Death is the discharge status in `r N$cfr_n$text` of `r N$cfr_inp$text` inpatient eye episodes, a case fatality of `r N$cfr$text` (@tbl-mort). The inpatient episodes include eye care without surgery, and the claims do not give the cause of death.
+
+```{r}
+#| label: tbl-compl
+#| tbl-cap: "Markers of complications of eye care. Unit: patients or claims"
+# Table F2: endophthalmitis and ocular prosthesis infection markers. Reads A$endophthalmitis; adds sheet F2_complications to outputs/cataract_eye_tables_EN.xlsx.
+ed <- A$endophthalmitis
+eddf <- data.frame(metric=c("Endophthalmitis (H44.0), patients", "Ocular prosthetic infection (T85.7), claims", "Cataract-surgery patients with a complication marker"),
+  value=c(fmt(ed$n_h440_pts), fmt(ed$n_t857_claims), fmt(ed$n_complic_surg_pts)))
+addXL("F2_complications", eddf)
+data.frame(Marker = c("Patients with endophthalmitis (H44.0)", "Claims with infection of an ocular prosthesis (T85.7)", "Operated patients with either marker"), Count = eddf$value) |> gt() |> gfmt()
+```
+
+*Note.* The markers are rare and probably recorded incompletely. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-mort
+#| tbl-cap: "Deaths recorded for the patients. Unit: patients and inpatient episodes"
+# Table F3: recorded deaths and inpatient case fatality. Reads A$mort_overall and A$cfr_inp; adds sheet F3_mortality to outputs/cataract_eye_tables_EN.xlsx.
+mo <- A$mort_overall; cfr <- A$cfr_inp
+modf <- data.frame(metric=c("Recorded deaths (PSTV18, all-cause)", "% cohort (crude)", "Eye inpatient CFR (FKL14=3)"),
+  value=c(fmt(mo$deaths_pstv18), paste0(mo$crude_pct,"%"), paste0(cfr$cfr_pct,"%")))
+addXL("F3_mortality", modf)
+data.frame(Measure = c("Patients with a recorded year of death", "Share of the cohort (crude)", "Case fatality of inpatient eye episodes"), Value = modf$value) |> gt() |> gfmt()
+```
+
+*Note.* The year of death is recorded in the membership file and is probably incomplete. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Follow-up and other diseases {#sec-rq6-comorbid}
+
+**Successive hospital visits of the same patient are a median of `r N$gap_med$text` days apart, and `r N$gap_365$text` of the intervals exceed one year.** The intervals count the days between successive hospital visits of a patient and number `r N$gap_n$text` in the sample (@tbl-cont), so half of the visits follow a previous visit within `r N$gap_med$text` days and a tenth follow a gap of more than a year.
+
+```{r}
+#| label: tbl-cont
+#| tbl-cap: "Interval between successive hospital visits of a patient. Unit: visit intervals"
+# Table F4: interval between successive hospital visits (follow-up proxy). Reads A$visit_gap; adds sheet F4_continuity to outputs/cataract_eye_tables_EN.xlsx.
+vg <- A$visit_gap
+vgdf <- data.frame(metric=c("Median interval between eye FKRTL visits (days)", "% intervals > 365 days (long gap)"), value=c(fmt(vg$median_gap), paste0(vg$pct_gap_gt365,"%")))
+addXL("F4_continuity", vgdf)
+data.frame(Measure = c("Median interval between hospital visits (days)", "Intervals longer than 365 days (%)"), Value = vgdf$value) |> gt() |> gfmt()
+```
+
+*Note.* An interval counts the days between two successive hospital visits by the same patient on different dates. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Hypertension is the most frequent other disease, recorded for `r N$cm_ht$text` of the patients, followed by diabetes at `r N$cm_dm$text`.** Ischaemic heart disease is recorded for `r N$cm_ihd$text`, dyslipidaemia for `r N$cm_lip$text`, heart failure for `r N$cm_hf$text`, stroke for `r N$cm_str$text`, chronic kidney disease for `r N$cm_ckd$text` and tuberculosis for `r N$cm_tb$text` of the patients (@fig-comorb). The shares use all patients as the denominator, including patients seen in primary care only with no hospital claim, so the shares are lower bounds. Among hospital patients, the shares are `r N$cm_ht_h$text` for hypertension and `r N$cm_dm_h$text` for diabetes (Appendix A.1). The table places `r N$cc_0$text` of hospital patients in the group with none of the five cardiometabolic conditions and `r N$cc_3$text` in the group with three or more. The latter group includes patients with no usable code field in the claims and falls to `r N$cc_3_fix$text` when a missing value is treated as not recorded (@tbl-comorbcount, Appendix A.1).
+
+```{r}
+#| label: fig-comorb
+#| fig-cap: "**Hypertension and diabetes are the most frequent other diseases among the patients.** Patients with each condition in the first diagnosis field or the list of secondary diagnoses of a hospital claim, as a share of all patients. Unit: per cent of patients in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure G1: other conditions among the patients. Reads A$comorbid; adds sheet G1_comorbidity to outputs/cataract_eye_tables_EN.xlsx.
+addXL("G1_comorbidity", A$comorbid)
+cm <- A$comorbid |> mutate(komorbid=fct_reorder(komorbid, n_pts)); cm$komorbid <- dl(cm$komorbid)
+ggplot(cm, aes(pct, komorbid)) + geom_col(fill=NAVY, width=.66) +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="% of patients", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-comorbcount
+#| tbl-cap: "Number of cardiometabolic conditions per hospital patient. Unit: hospital patients in the sample"
+# Table G2: number of cardiometabolic conditions per patient (diabetes, hypertension, ischaemic heart disease, heart failure, dyslipidaemia), as printed. Reads A$comorbid_count; adds sheet G2_comorbid_count to outputs/cataract_eye_tables_EN.xlsx.
+addXL("G2_comorbid_count", A$comorbid_count)
+data.frame(`Conditions per patient` = A$comorbid_count$n_komorbid, Patients = fmt(A$comorbid_count$n_pts), `Share (%)` = f(A$comorbid_count$pct, 1), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The five conditions are diabetes, hypertension, ischaemic heart disease, heart failure and dyslipidaemia. The group of three or more includes patients whose claims have no usable code field (Appendix A.1). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ7: What does eye care cost JKN, and how concentrated is the spending? {#sec-rq7}
+
+### Spending and cataract surgery {#sec-rq7-cost}
+
+**The verified amount of hospital eye care was IDR `r N$cost24$text` billion in 2024, and cataract surgery was IDR `r N$surg24$text` billion of the amount, `r N$surg24_pct$text`.** Every rupiah figure of the paper is the verified amount (FKL48), the amount BPJS Kesehatan verified for the hospital claim, and a hospital claim whose verified amount is missing or zero is left out of the cost figures (@tbl-claimed-verified). Cataract surgery accounts for `r N$surg_sh17$text` of weighted eye-care spending from 2017, the first year the operation can be identified, and surgery spending over 2017 to 2024 was IDR `r N$surg_total$text` billion of IDR `r N$cost_total$text` billion over the ten years (@fig-cost). An operation episode cost IDR `r N$ep17$text` on average in 2017 and IDR `r N$ep24$text` in 2024, with a median of IDR `r N$ep24med$text` in 2024 (@tbl-perep). The verified amount differs from the claimed amount by less than `r N$vdiff$text` of the weighted spending in every year.
+
+```{r}
+#| label: fig-cost
+#| fig-cap: "**Cataract surgery accounts for most of the hospital eye-care spending from 2017.** Weighted verified amount of cataract surgery and of all hospital eye care in each year. Unit: IDR billion, weighted national projection, verified amount. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure H1: cataract-surgery spend versus all eye-care spend by year. Reads A$surg_cost_year; adds sheet H1_cost_year to outputs/cataract_eye_tables_EN.xlsx.
+cy <- A$surg_cost_year
+addXL("H1_cost_year", cy)
+cyl <- cy |> select(yr, surg_bil, all_eye_bil) |> tidyr::pivot_longer(-yr)
+cyl$name <- ifelse(cyl$name=="surg_bil", "Cataract surgery", "All eye care")
+ggplot(cyl, aes(yr, value, fill=name)) + geom_col(position="dodge", width=.7) +
+  scale_fill_manual(values=c(TEAL,NAVY), name=NULL) +
+  scale_x_continuous(breaks=2015:2024, labels=function(x) paste0("'",substr(x,3,4))) +
+  scale_y_continuous(expand=expansion(mult=c(0,.1))) +
+  labs(x=NULL, y="IDR billion") + th()
+```
+
+```{r}
+#| label: tbl-perep
+#| tbl-cap: "Cost of a cataract operation episode by year. Unit: IDR per operation episode, verified amount"
+# Table H5: cost per cataract-surgery episode by year. Reads A$surg_cost_per_ep; adds sheet H5_cost_per_episode to outputs/cataract_eye_tables_EN.xlsx.
+sce <- A$surg_cost_per_ep |> select(yr, n_episodes, mean_cost_per_ep, median_cost_per_ep)
+addXL("H5_cost_per_episode", sce)
+data.frame(Year = as.character(sce$yr), `Episodes (sample)` = fmt(sce$n_episodes), `Mean cost (IDR)` = fmt(sce$mean_cost_per_ep), `Median cost (IDR)` = fmt(sce$median_cost_per_ep), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The table reports cost per operation episode in the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; verified amount.
+
+```{r}
+#| label: tbl-claimed-verified
+#| tbl-cap: "Claimed and verified spending by year. Unit: IDR billion, weighted national projection; claims, raw sample"
+# Table H0: claimed and verified spending by year. Reads COST_BY_YEAR, made in R/02_tables.R from the hospital contacts of R/01_clean.R (cost47 and cost48); adds sheet H0_claimed_verified to outputs/cataract_eye_tables_EN.xlsx.
+cv <- COST_BY_YEAR
+names(cv) <- c("Year", "Claims with a claimed amount", "Claims with a verified amount", "Claimed spend, FKL47 (IDR bn, weighted)",
+               "Verified spend, FKL48 (IDR bn, weighted)", "Verified as per cent of claimed")
+addXL("H0_claimed_verified", cv)
+cvd <- data.frame(Year = as.character(cv$Year), `Claims with a claimed amount` = fmt(cv[[2]]), `Claims with a verified amount` = fmt(cv[[3]]),
+                  `Claimed amount (IDR bn)` = f(cv[[4]], 1), `Verified amount (IDR bn)` = f(cv[[5]], 1), `Verified, % of claimed` = f(cv[[6]], 1), check.names = FALSE)
+gt::gt(cvd) |> gfmt()
+```
+
+*Note.* The claimed amount is the field FKL47 and the verified amount the field FKL48. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Composition and concentration {#sec-rq7-concentration}
+
+**Day-case cataract surgery is the largest block of spending, at IDR `r N$cs_dc$text` billion over the ten years, `r N$cs_dc_pct$text` of the total.** Eye outpatient care without surgery follows with IDR `r N$cs_out$text` billion, inpatient cataract surgery with IDR `r N$cs_ips$text` billion and eye inpatient care without surgery with IDR `r N$cs_ip$text` billion (@tbl-costsetting). The mean verified amount is IDR `r N$cs_dc_mean$text` for a day-case operation claim and IDR `r N$cs_out_mean$text` for an outpatient claim without surgery, so one operation claim is equivalent in amount to about `r N$cs_ratio$text` outpatient claims. The cataract operation package has the highest spending at IDR `r N$cbg1$text` billion, followed by the group of other minor chronic diseases at IDR `r N$cbg2$text` billion (@tbl-cbg).
+
+```{r}
+#| label: tbl-costsetting
+#| tbl-cap: "Spending by category of eye care. Unit: hospital claims; amount in IDR billion, verified, weighted"
+# Table H2: cost by care category. Reads A$cost_setting; adds sheet H2_cost_setting to outputs/cataract_eye_tables_EN.xlsx.
+addXL("H2_cost_setting", A$cost_setting)
+data.frame(Category = dl(A$cost_setting$kategori), `Claims (sample)` = fmt(A$cost_setting$n_claims), `Amount (IDR bn)` = f(A$cost_setting$total_bil_idr, 1), `Mean per claim (IDR)` = fmt(A$cost_setting$mean_cost), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The table reports a weighted amount and a mean per claim in the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount.
+
+**The costliest 10% of patients carry `r N$par10$text` of spending, and the costliest 1% carry `r N$par1$text`.** The costliest 5% account for `r N$par5$text` and the costliest 20% for `r N$par20$text` (@tbl-pareto, @fig-pareto). Patients with an operation number `r N$n_surg_pts$text`, or `r N$surg_pt_pct$text` of the cohort, so the concentration is consistent with spending that follows the operation.
+
+```{r}
+#| label: tbl-pareto
+#| tbl-cap: "Share of spending carried by the costliest patients. Unit: per cent of the weighted verified amount"
+# Table H3: concentration of spending (Pareto). Reads A$pareto; adds sheet H3_pareto to outputs/cataract_eye_tables_EN.xlsx.
+pa <- A$pareto
+addXL("H3_pareto", pa)
+data.frame(`Costliest patients (%)` = as.character(pa$top_pct), `Share of spending (%)` = f(pa$spend_share, 1), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The table ranks patients by the verified amount of each patient’s hospital claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**The costliest tenth of the patients carries more than half of the spending.** Share of the weighted verified amount carried by the costliest 1, 5, 10 and 20 per cent of patients. Unit: per cent of spending. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure H2: concentration of spending. Reads A$pareto.
+ggplot(pa, aes(factor(top_pct), spend_share)) + geom_col(fill=AMBER, width=.6) +
+  geom_text(aes(label=paste0(spend_share,"%")), vjust=-0.5, size=3.2, color=NAVY, fontface="bold") +
+  scale_y_continuous(limits=c(0,100), expand=expansion(mult=c(0,.1))) +
+  labs(x="Costliest patients (%)", y="Share of spending (%)") + th()
+```
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "The twelve INA-CBG packages with the highest spending. Unit: hospital claims; amount in IDR billion, verified, weighted"
+# Table H4: INA-CBG groups with the highest spend. Reads A$cbg_top; adds sheet H4_cbg_top to outputs/cataract_eye_tables_EN.xlsx.
+cb <- A$cbg_top |> head(12)
+addXL("H4_cbg_top", cb)
+data.frame(`INA-CBG package` = cb$cbg, `Claims (sample)` = fmt(cb$n_claims), `Amount (IDR bn)` = f(cb$total_bil_idr, 1), `Mean per claim (IDR)` = fmt(cb$mean_cost), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The table shows package text as recorded in Indonesian. A package shown as a number has no description in the claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; verified amount.
+
+## RQ8: Are eye care and cataract surgery spread equally across membership segments and provinces? {#sec-rq8}
+
+### Segments {#sec-rq8-segments}
+
+**Members of the non-worker and the informal self-paying segments have the highest recorded rates of cataract surgery, and formal-sector employees have the lowest.** The weighted rate of cataract surgery over 2017 to 2024 is `r N$sg_bp$text` per 100,000 members in the non-worker segment and `r N$sg_pbpu$text` in the informal self-paying segment, against `r N$sg_apbd$text` in the regional-subsidised segment, `r N$sg_apbn$text` in the central-subsidised segment and `r N$sg_ppu$text` among formal-sector employees (@fig-sessurg). The rate is `r N$icl_nonpbi$text` per 100,000 members across all non-subsidised segments and `r N$icl_pbi$text` across subsidised segments, an inverse care law ratio of `r N$icl_agg$text`, and the informal self-paying segment’s rate is `r N$icl_pbpu_ratio$text` times the mean rate of the two subsidised segments (@tbl-equity). The formal-sector employees are the largest segment among the patients and have a rate below that of both subsidised segments, so the gradient does not run in the order of ability to pay, and the claims cannot show why. The rates are cumulative and crude and are not standardised for age.
+
+```{r}
+#| label: fig-sessurg
+#| fig-cap: "**The recorded rate of cataract surgery is highest among non-workers and informal self-paying members and lowest among formal-sector employees.** Weighted operated patients over 2017 to 2024 per 100,000 members of the sample, by membership segment, with the subsidised and the not subsidised segments in two colours. Unit: operated patients per 100,000 members, cumulative. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure I1b: cataract-surgery rate by membership segment. Reads A$ses_gradient_surg; adds sheet I3_ses_gradient_surgery to outputs/cataract_eye_tables_EN.xlsx.
+addXL("I3_ses_gradient_surgery", A$ses_gradient_surg |> select(segmen,pbi,surg_wt,genpop_wt,rate_per100k))
+sgs <- A$ses_gradient_surg |> mutate(segmen=fct_reorder(segmen, rate_per100k)); sgs$segmen <- dl(sgs$segmen); sgs$pbi <- dl(sgs$pbi)
+ggplot(sgs, aes(rate_per100k, segmen, fill=pbi)) + geom_col(width=.66) +
+  geom_text(aes(label=rate_per100k), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(c(AMBER,NAVY), c("Subsidised (PBI)","Not subsidised")), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="Operated patients per 100,000 members", y=NULL) + th()
+```
+
+**The recorded rate of patients with any eye disease is highest among formal-sector employees and lowest in the subsidised segments.** The weighted number of patients over 2015 to 2024 per 1,000 members is `r N$se_ppu$text` among formal-sector employees, `r N$se_pbpu$text` in the informal self-paying segment and `r N$se_bp$text` among non-workers, against `r N$se_apbn$text` in the central-subsidised segment and `r N$se_apbd$text` in the regional-subsidised segment (@fig-seseye). The patterns differ because formal-sector employees have the highest rate of patients with eye disease and the lowest rate of cataract surgery (@fig-sessurg).
+
+```{r}
+#| label: fig-seseye
+#| fig-cap: "**The recorded rate of patients with eye disease is highest among formal-sector employees and lowest in the subsidised segments.** Weighted patients over 2015 to 2024 per 1,000 members of the sample, by membership segment, with the subsidised and the not subsidised segments in two colours. Unit: patients per 1,000 members, cumulative. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure I1a: eye-disease rate by membership segment. Reads A$ses_gradient; adds sheet I3_ses_gradient_eye to outputs/cataract_eye_tables_EN.xlsx.
+addXL("I3_ses_gradient_eye", A$ses_gradient |> select(segmen,pbi,eye_wt,genpop_wt,rate_per1000))
+sg <- A$ses_gradient |> mutate(segmen=fct_reorder(segmen, rate_per1000)); sg$segmen <- dl(sg$segmen); sg$pbi <- dl(sg$pbi)
+ggplot(sg, aes(rate_per1000, segmen, fill=pbi)) + geom_col(width=.66) +
+  geom_text(aes(label=rate_per1000), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=setNames(c(AMBER,NAVY), c("Subsidised (PBI)","Not subsidised")), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="Patients per 1,000 members", y=NULL) + th()
+```
+
+**The concentration index of the surgery rate is `r N$ci_val$text`; the positive sign places the rate among the higher-ranked segments in the assumed order.** The index measures segment order, not wealth (@tbl-equity). The segment order is assumed, and surgery rates do not rise monotonically in the assumed order, so the ratio between non-subsidised and subsidised segments remains the more dependable measure.
+
+```{r}
+#| label: tbl-equity
+#| tbl-cap: "Concentration index and inverse care law ratios of the cataract-surgery rate by membership segment. Unit: ratio, index and operated patients per 100,000 members"
+# Table I5: formal equity measures for cataract surgery. Reads A$ses_gradient_surg through R/08_equity.R; adds sheet I5_formal_equity to outputs/cataract_eye_tables_EN.xlsx.
+eqdf <- data.frame(
+  metric = c("Concentration Index (Kakwani), cataract surgery", "Inverse care law: non-PBI / PBI ratio (aggregate)", "Inverse care law: PBPU / mean PBI ratio",
+             "PBI surgery rate (per 100k)", "Non-PBI surgery rate (per 100k)"),
+  value = c(ifelse(is.na(ci$CI), ci$flag, sprintf("%+.3f", ci$CI)), sprintf("%.2f x", icl$icl_aggregate), sprintf("%.2f x", icl$icl_pbpu), fmt(icl$r_pbi), fmt(icl$r_nonpbi)))
+addXL("I5_formal_equity", eqdf)
+data.frame(Measure = c("Concentration index of the surgery rate, raw form", "Ratio of the rate of the not subsidised segments to the subsidised segments",
+                       "Ratio of the informal self-paying rate to the mean rate of the subsidised segments", "Surgery rate of the subsidised segments (per 100,000 members)",
+                       "Surgery rate of the not subsidised segments (per 100,000 members)"), Value = eqdf$value) |> gt() |> gfmt()
+```
+
+*Note.* The concentration index uses a fixed order of membership segments, from the central-subsidised segment to non-workers, as a proxy for socioeconomic position because the claims do not record household wealth, and the index does not measure wealth. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15.
+
+### Provinces {#sec-rq8-provinces}
+
+**The recorded rate of patients over 2015 to 2024 is highest in `r N$pr_top$text` and lowest in `r N$pr_bot$text`, and the rate of cataract surgery over 2017 to 2024 is highest in `r N$sd_top$text` and lowest in `r N$sd_bot$text`.** The weighted patients per 100,000 members range from `r N$pr_top_rate$text` in `r N$pr_top$text` to `r N$pr_bot_rate$text` in `r N$pr_bot$text` (@tbl-provrate, @fig-map). The cataract surgery rate ranges from `r N$sd_top_rate$text` per 100,000 members in `r N$sd_top$text` to `r N$sd_bot_rate$text` in `r N$sd_bot$text`, a ratio of `r N$sd_ratio$text` (@tbl-deserts). The provinces with the lowest surgery rates are `r N$sd_low5$text`, all in eastern Indonesia or Kalimantan. The map and ratio show where recorded care is lowest. The map cannot identify where need is greatest because the analysis does not measure need.
+
+```{r}
+#| label: tbl-provrate
+#| tbl-cap: "Patients per 100,000 members by province, the six highest and the four lowest. Unit: weighted patients over 2015 to 2024 per 100,000 members of the sample"
+# Table I2: served eye rate by province (highest and lowest). Reads A$served_rate_prov; adds sheet I2_served_rate_prov to outputs/cataract_eye_tables_EN.xlsx.
+srp <- A$served_rate_prov |> filter(prov_name!="Tidak diketahui", prov_name!="Unknown") |> select(prov_name, island, eye_wt, genpop_wt, rate_per100k) |> arrange(desc(rate_per100k))
+srp2 <- rbind(head(srp,6), tail(srp,4))
+addXL("I2_served_rate_prov", srp2)
+data.frame(Province = srp2$prov_name, Island = dl(srp2$island), `Patients (weighted)` = fmt(srp2$eye_wt), `Members (weighted)` = fmt(srp2$genpop_wt), `Per 100,000 members` = fmt(srp2$rate_per100k), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The cumulative rate over the ten years uses weighted sample members as the denominator. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-map
+#| fig-cap: "**The recorded rate of patients per 100,000 members varies across the provinces.** Weighted patients over 2015 to 2024 per 100,000 members of the sample, by province of residence; a darker colour is a higher rate. The variation may reflect access and detection as well as the burden of disease. Unit: patients per 100,000 members, cumulative. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; province boundaries of the ARC map set."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure I1c: province map of the served rate; writes outputs/I_served_rate_map_EN.svg and .png. Reads A$served_rate_prov and geo/.
+srm <- A$served_rate_prov |> dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case=TRUE))
+.m <- tryCatch({ source("R/arc_map.R")
+  arc_map(srm, region="prov_name", value="rate_per100k", level="province",
+          out=file.path(OUT_DIR, paste0("I_served_rate_map_", LANG)), legend="per 100k", palette="burden", collapse_papua=TRUE) },
+  error=function(e) NULL)
+if (!is.null(.m)) {
+  print(arc_wrap_labels(.m$plot))
+} else {
+  ggplot(head(srm,15), aes(rate_per100k, reorder(prov_name, rate_per100k))) + geom_col(fill=BLUE) + labs(x="per 100k", y=NULL) + th()
+}
+```
+
+```{r}
+#| label: tbl-deserts
+#| tbl-cap: "Cataract surgery per 100,000 members by province, the five highest and the five lowest, with the ratio to the highest. Unit: weighted operated patients over 2017 to 2024 per 100,000 members of the sample"
+# Table I4: cataract-surgery rate by province (highest and lowest, gap ratio). Reads A$surg_rate_prov; adds sheet I4_surgery_deserts to outputs/cataract_eye_tables_EN.xlsx.
+sdp <- A$surg_rate_prov |> filter(prov_name!="Tidak diketahui", prov_name!="Unknown")
+best <- sdp$rate_per100k[1]
+desert <- sdp |> mutate(gap_vs_top = round(best/rate_per100k,1)) |> select(prov_name, island, surg_wt, rate_per100k, gap_vs_top)
+des2 <- rbind(head(desert,5), tail(desert,5))
+addXL("I4_surgery_deserts", des2)
+data.frame(Province = des2$prov_name, Island = dl(des2$island), `Operated patients (weighted)` = fmt(des2$surg_wt), `Per 100,000 members` = fmt(des2$rate_per100k), `Ratio to the highest` = f(des2$gap_vs_top, 1), check.names = FALSE) |> gt() |> gfmt()
+```
+
+*Note.* The table lists the five provinces with the highest rates and the five with the lowest, with the lowest rate in the last row. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15.

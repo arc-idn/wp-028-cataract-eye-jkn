@@ -1,0 +1,112 @@
+---
+title: "Cataract and eye disease in National Health Insurance, 2015-2024"
+subtitle: "Patients served for eye disease, cataract surgery, cost and equity across segments and provinces, in the BPJS Kesehatan sample of claims"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Cataract and eye disease in JKN, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Cataract and eye disease in the National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-Q-01.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_cataract_eye.qmd, and press Render (or run quarto render report_cataract_eye.qmd in the analysis folder).
+     Output: analysis/report_cataract_eye.html. The numbers behind every exhibit go to analysis/outputs/tables/ (one csv for each), one workbook of
+     them to analysis/outputs/cataract_eye_tables_EN.xlsx, and the register of every number in the text to analysis/outputs/_numbers.csv.
+     The render cleans the rows in data/ and computes every table itself, once on the claimed and once on the verified amount: no database and no
+     password. It takes about three minutes.
+
+FLOW
+  data/*.rds                 raw rows of the BPJS Kesehatan sample (made once by R/00_extract.R, which needs read access to the database)
+  R/01_clean.R               every decision (section 1), cleaning of the claims, the patients and the comparison membership
+  R/02_tables.R              every table of the claims, in one list A; the cost block runs on the claimed amount first (R/cost_verified.R)
+  R/04_setup.R               packages, options, ARC style (R/arc_style.R)
+  R/05_load.R                runs R/01 and R/02 and checks the cost tables and the statements about cost
+  R/06_house.R               chart colours, labels, chart without title, number formats, helper of the companion tables
+  R/07_text_helpers.R        number register of the text, table helper, run information
+  R/08_equity.R              concentration index, inverse care law ratios, arithmetic checks
+  R/09_framework.R           the conceptual diagram
+  R/10_checks.R              checks and sensitivity of the choices of the analysis (Appendix A.1)
+  R/11_numbers.R             every number quoted in the text, registered once
+  R/12_workbook.R            companion workbook and csv files
+  sections/*.qmd             the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  outputs/                   everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the document),
+# then runs the steps of the paper in order. Reads data/ and R/; writes outputs/.
+stopifnot(file.exists("report_cataract_eye.qmd"))
+source(file.path("R", "04_setup.R"))             # step 4: packages, options, ARC style
+source(file.path("R", "05_load.R"))              # step 5: cleaning and tables, cost tables on the claimed and the verified amount
+source(file.path("R", "06_house.R"))             # step 6: chart colours, English labels, chart without title, number formats, helper of the companion tables
+source(file.path("R", "07_text_helpers.R"))      # step 7: number register, table helper, run information
+source(file.path("R", "08_equity.R"))            # step 8: equity measures and arithmetic checks
+source(file.path("R", "09_framework.R"))         # step 9: the conceptual diagram
+source(file.path("R", "10_checks.R"))            # step 10: checks and sensitivity of the choices of the analysis
+source(file.path("R", "11_numbers.R"))           # step 11: every number quoted in the text, registered once
+source(file.path("R", "12_workbook.R"))          # step 12: companion workbook
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 7, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Cataract is the leading cause of blindness among adults aged 50 years and older, with `r N$st_cat$text` blind people in 2020 [@steinmetz2021]. Untreated cataract was the commonest cause of blindness in all 15 Indonesian provinces surveyed between 2013 and 2017 [@rifati2021]. The national health insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for eye care. Little is known from JKN claims about how many people the scheme serves for eye disease, how much cataract surgery the scheme delivers, what the care costs or whether the people served are spread equally across membership segments and provinces. The analysis described patients served by JKN from 2015 to 2024 and addressed eight research questions on patient numbers and profiles, geography, cataract surgery, care delivery, quality markers and other diseases, costs and equity.
+
+**Methods.** The analysis used the regular sample of the BPJS Kesehatan Sample Data, weighted to national projections. The sample included `r N$n_pat$text` patients with an eye code H00 to H59 or a cataract operation (`r N$n_hosp_pts$text` with a hospital claim, `r N$n_fktp_pts$text` with a primary-care claim and `r N$n_both_pts$text` with both). The analysis described patients served per 100,000 members and compared patients with all members by age, sex, segment and province. From 2017, when the operation package can be identified, the analysis described the cataract surgical rate per million members, day-case share, second operations and referral. The analysis also described retinopathy detection among people with diabetes, deaths, other diseases, the amount verified by BPJS Kesehatan and spending concentration. The analysis assessed equity across membership segments with a representation index, the inverse care law ratio and a concentration index of the surgery rate. The analysis is descriptive and examines the exhibits against six hypotheses stated in the framework.
+
+**Findings.** JKN served `r N$y24$text` weighted patients in 2024, or `r N$rate24$text` per 100,000 members, compared with `r N$y15$text` patients and `r N$rate15$text` in 2015. Other eye disease and refractive error made up `r N$grp_other_refr$text` of patients, and the cataract groups made up `r N$grp_cat$text`. Women made up `r N$t1_fem$text` of patients, compared with `r N$t1_fem_gp$text` of members. Of the weighted patients, `r N$cov_fktp$text` were seen in primary care only. The cataract surgical rate was `r N$csr24$text` operations per million members in 2024, below the reference of `r N$csr_ref$text`. The share of day-case operations rose from `r N$dc17$text` in 2017 to `r N$dc24$text` in 2024, and `r N$bilat_pct$text` of operated patients had two or more operations. The verified amount of hospital eye care was IDR `r N$cost24$text` billion in 2024. Cataract surgery accounted for `r N$surg24_pct$text` of the verified amount, while the costliest 10% of patients represented `r N$par10$text` of spending. The recorded surgery rate of unsubsidised segments was `r N$icl_agg$text` times the rate of subsidised segments. Formal-sector employees had the lowest rate of the five segments, and the provincial rate ranged from `r N$sd_top_rate$text` per 100,000 members in `r N$sd_top$text` to `r N$sd_bot_rate$text` in `r N$sd_bot$text`.
+
+**Interpretation.** **JKN claims record a growing number of eye patients, mostly with common conditions. Most cataract operations are recorded as day cases, and the cataract surgical rate is below the reference of 3,000 operations per million members. The recorded surgery rate differs across membership segments and provinces in a pattern that does not follow ability to pay alone.** The counts are lower bounds because people who do not seek care, are not enrolled or pay outside JKN do not appear, and the claims do not measure visual acuity or the need for surgery. Recording visual acuity and the operated eye, and monitoring the age-standardised surgical rate by segment and province, would allow cataract care to be tracked.
+
+**Keywords:** cataract; eye disease; cataract surgery; national health insurance; claims data; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06_results.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+{{< include sections/p10b_history.qmd >}}
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook
+# (outputs/cataract_eye_tables_EN.xlsx and one csv for each sheet in outputs/tables/).
+write_numbers()
+write_workbook()
+```

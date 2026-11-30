@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Cataract and eye disease in National Health Insurance, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/28/"
+repository-code: "https://github.com/arc-idn/wp-028-cataract-eye-jkn"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Cataract is the leading cause of blindness among adults aged 50 years and older, with 15.2 million blind people in 2020 (GBD 2019 Blindness and Vision Impairment Collaborators & Vision Loss Expert Group of the Global Burden of Disease Study, 2021). Untreated cataract was the commonest cause of blindness in all 15 Indonesian provinces surveyed between 2013 and 2017 (Rif’ati et al., 2021). The national health insurance scheme, Jaminan Kesehatan Nasional (JKN), pays for eye care. Little is known from JKN claims about how many people the scheme serves for eye disease, how much cataract surgery the scheme delivers, what the care costs or whether the people served are spread equally across membership segments and provinces. The analysis described patients served by JKN from 2015 to 2024 and addressed eight research questions on patient numbers and profiles, geography, cataract surgery, care delivery, quality markers and other diseases, costs and equity."
+keywords:
+  - "JKN Services"
+  - "cataract surgical rate"
+  - "diabetic retinopathy"
+  - "blindness prevention"
+  - "day-case surgery"
+  - "JKN"
+  - "equity"
+preferred-citation:
+  type: report
+  title: "Cataract and eye disease in National Health Insurance, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "28"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/28/"
+  license: CC-BY-4.0
